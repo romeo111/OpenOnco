@@ -1,0 +1,131 @@
+﻿slug: two-visible-plan-tracks
+date: 2026-11-29
+published: 2026-11-29
+kind: project
+series: openonco-three-day
+series_format: platform
+author: OpenOnco
+tags: [platform, plan-builder, alternatives, clinician-review]
+title:
+  en: "Two visible paths in an OpenOnco draft"
+  uk: "Два видимі варіанти в чернетці OpenOnco"
+summary:
+  en: "A generated Plan shows a default and an alternative when both are available. The default is an engine route, not a claim that it is better."
+  uk: "Згенерований план показує основний та альтернативний варіанти, коли обидва доступні. Основний — маршрут алгоритму, а не твердження, що він кращий."
+sources:
+  - citation: "OpenOnco Plan Builder, synthetic example selector and report. Live checked 29 November 2026."
+    id: https://openonco.info/try.html
+  - citation: "OpenOnco capabilities, alternative-track and clinical-limit descriptions. Live checked 29 November 2026."
+    id: https://openonco.info/capabilities.html
+  - citation: "OpenOnco plan engine, track construction and fewer-than-two-track warning, commit 812e0ca24c79706fe7708171caf6f6b96d148af2. Checked 29 November 2026."
+    id: https://github.com/romeo111/OpenOnco/blob/812e0ca24c79706fe7708171caf6f6b96d148af2/knowledge_base/engine/plan.py
+  - citation: "OpenOnco report renderer, separate cards and two-track grid, commit 812e0ca24c79706fe7708171caf6f6b96d148af2. Checked 29 November 2026."
+    id: https://github.com/romeo111/OpenOnco/blob/812e0ca24c79706fe7708171caf6f6b96d148af2/knowledge_base/engine/render.py
+  - citation: "OpenOnco README, MIT code licence and clinical review limit. Checked 29 November 2026."
+    id: https://github.com/romeo111/OpenOnco/blob/812e0ca24c79706fe7708171caf6f6b96d148af2/README.md
+body:
+  en:
+    - type: p
+      text: "The [Plan Builder](/try.html) displays available Plan tracks as visible cards rather than hiding an alternative behind a click. The first track is the engine’s default route, not a clinical ranking. The [capabilities page](/capabilities.html) says a matching Plan is designed to carry at least two tracks; too few tracks produce a warning."
+    - type: p
+      text: "Imagine choosing a built-in, entirely fictional lymphoma example. Generate a draft and read both cards, their reasons, source links, missing-information questions and review status. If a detail changes, generate a new draft before discussing it. The exercise compares assumptions; it does not select treatment for a person. Use only synthetic examples, never real patient information in the public form."
+    - type: p
+      text: "The implementation renders each track as a separate card and warns against automation bias. OpenOnco’s rules and MIT-licensed code can be inspected, but its output has no formal clinical validation. A qualified clinician must check any real decision against original sources and full context. Feature, code and live pages checked 29 November 2026. This article does not replace a doctor."
+  uk:
+    - type: p
+      text: "[Конструктор плану](/ukr/try.html) показує доступні варіанти окремими картками, а не ховає альтернативу за додатковим натисканням. Перший варіант є маршрутом алгоритму за замовчуванням, але не клінічним рейтингом. [Сторінка можливостей](/ukr/capabilities.html) пояснює: відповідний план задумано щонайменше з двома варіантами, а якщо їх менше, система показує застереження."
+    - type: p
+      text: "Уявіть, що ви вибрали вбудований повністю вигаданий приклад лімфоми. Створіть чернетку й прочитайте обидві картки, пояснення, посилання на джерела, запитання про відсутні дані та статус перевірки. Якщо умова зміниться, згенеруйте нову чернетку перед обговоренням. Ця вправа показує, як порівнювати припущення, а не обирає лікування для людини. У публічну форму вводьте лише вигадані дані, ніколи дані реального пацієнта."
+    - type: p
+      text: "Реалізація відображає кожен варіант окремою карткою та застерігає від автоматичного схиляння до першого варіанта. Правила й код OpenOnco під ліцензією MIT можна перевірити, але результати не мають формальної клінічної валідації. Будь-яке реальне рішення кваліфікований лікар має звірити з першоджерелами й повним контекстом. Функцію, код і живі сторінки перевірено 29 листопада 2026 року. Матеріал не замінює лікаря."
+translations:
+  es:
+    title: "Dos opciones visibles en un borrador de OpenOnco"
+    summary: "El Plan generado muestra la opción predeterminada y una alternativa cuando ambas existen. La primera es una ruta del motor, no una afirmación de superioridad."
+    body:
+      - type: p
+        text: "El [constructor de planes](/es/try.html) muestra las opciones disponibles como tarjetas visibles, sin ocultar la alternativa tras otro clic. La primera es la ruta predeterminada del motor, no una clasificación clínica. La [página de capacidades](/es/capabilities.html) indica que un Plan coincidente está diseñado para incluir al menos dos opciones y que, si hay menos, aparece una advertencia."
+      - type: p
+        text: "Imagine elegir un ejemplo de linfoma integrado y totalmente ficticio. Genere un borrador y lea ambas tarjetas, los motivos, enlaces a fuentes, preguntas sobre datos ausentes y estado de revisión. Si cambia un dato, genere otro borrador antes de comentarlo. El ejercicio sirve para comparar supuestos; no elige tratamiento para una persona. Use solo ejemplos sintéticos, nunca datos de pacientes reales en el formulario público."
+      - type: p
+        text: "La implementación dibuja cada opción en una tarjeta distinta y advierte contra el sesgo de automatización. Las reglas y el código de OpenOnco con licencia MIT son inspeccionables, pero el resultado carece de validación clínica formal. Un profesional cualificado debe cotejar cualquier decisión real con las fuentes originales y todo el contexto. Función, código y páginas en vivo comprobados el 29 de noviembre de 2026. Este artículo no sustituye al médico."
+  pt:
+    title: "Duas opções visíveis num rascunho do OpenOnco"
+    summary: "O Plano gerado apresenta a opção predefinida e uma alternativa quando ambas existem. A primeira é uma rota do motor, não uma afirmação de superioridade."
+    body:
+      - type: p
+        text: "O [Construtor de Planos](/pt/try.html) mostra as opções disponíveis em cartões visíveis, sem esconder a alternativa atrás de outro clique. A primeira é a rota predefinida do motor, não uma classificação clínica. A [página de funcionalidades](/pt/capabilities.html) explica que um Plano correspondente foi concebido para incluir pelo menos duas opções e que surge um aviso se houver menos."
+      - type: p
+        text: "Imagine escolher um exemplo de linfoma incorporado e inteiramente fictício. Gere um rascunho e leia os dois cartões, os motivos, as fontes, as perguntas sobre dados em falta e o estado de revisão. Se um dado mudar, gere novo rascunho antes da discussão. O exercício compara pressupostos; não escolhe tratamento para uma pessoa. Use apenas exemplos sintéticos, nunca dados de pacientes reais no formulário público."
+      - type: p
+        text: "A implementação apresenta cada opção num cartão separado e avisa sobre o viés de automatização. As regras e o código do OpenOnco sob licença MIT podem ser inspecionados, mas o resultado não tem validação clínica formal. Um profissional qualificado deve conferir qualquer decisão real com as fontes originais e todo o contexto. Funcionalidade, código e páginas em direto verificados em 29 de novembro de 2026. Este artigo não substitui um médico."
+  de:
+    title: "Zwei sichtbare Wege in einem OpenOnco-Entwurf"
+    summary: "Ein erzeugter Plan zeigt die Standardroute und eine Alternative, wenn beide verfügbar sind. Die erste ist eine Engine-Route, keine Aussage über Überlegenheit."
+    body:
+      - type: p
+        text: "Der [Plan Builder](/de/try.html) zeigt verfügbare Planwege als sichtbare Karten und versteckt die Alternative nicht hinter einem weiteren Klick. Der erste Weg ist die Standardroute der Engine, keine klinische Rangfolge. Die [Funktionsseite](/de/capabilities.html) beschreibt einen passenden Plan mit mindestens zwei Wegen; sind weniger vorhanden, erscheint eine Warnung."
+      - type: p
+        text: "Stellen Sie sich vor, Sie wählen ein integriertes, vollständig erfundenes Lymphombeispiel. Erzeugen Sie einen Entwurf und lesen Sie beide Karten, die Begründungen, Quellenlinks, Fragen zu fehlenden Angaben und den Prüfstatus. Ändert sich ein Detail, erzeugen Sie vor dem Gespräch einen neuen Entwurf. Die Übung vergleicht Annahmen und wählt keine Behandlung für einen Menschen. Geben Sie im öffentlichen Formular nur erfundene Beispiele ein, niemals echte Patientendaten."
+      - type: p
+        text: "Die Umsetzung rendert jeden Weg als eigene Karte und warnt vor Automatisierungsverzerrung. Regeln und MIT-lizenzierter Code von OpenOnco sind einsehbar, doch der Output ist nicht formal klinisch validiert. Eine qualifizierte Fachperson muss jede reale Entscheidung anhand der Originalquellen und des gesamten Kontexts prüfen. Funktion, Code und Live-Seiten geprüft am 29. November 2026. Dieser Artikel ersetzt keinen Arzt."
+  fr:
+    title: "Deux options visibles dans un brouillon OpenOnco"
+    summary: "Le Plan généré montre l’option par défaut et une alternative lorsque les deux existent. La première est un chemin du moteur, pas une preuve de supériorité."
+    body:
+      - type: p
+        text: "Le [constructeur de plan](/fr/try.html) présente les options disponibles sur des cartes visibles, sans cacher l’alternative derrière un autre clic. La première est le chemin par défaut du moteur, pas un classement clinique. La [page des fonctionnalités](/fr/capabilities.html) explique qu’un Plan correspondant est conçu avec au moins deux options ; un avertissement apparaît s’il y en a moins."
+      - type: p
+        text: "Imaginez choisir un exemple de lymphome intégré et entièrement fictif. Générez un brouillon et lisez les deux cartes, les raisons, les liens vers les sources, les questions sur les données manquantes et l’état de révision. Si un détail change, générez un nouveau brouillon avant d’en discuter. L’exercice compare des hypothèses ; il ne choisit pas de traitement pour une personne. N’entrez que des exemples fictifs, jamais de données réelles de patients dans le formulaire public."
+      - type: p
+        text: "L’implémentation affiche chaque option sur une carte distincte et avertit du biais d’automatisation. Les règles et le code OpenOnco sous licence MIT sont consultables, mais le résultat n’a pas de validation clinique formelle. Un professionnel qualifié doit vérifier toute décision réelle avec les sources originales et le contexte complet. Fonction, code et pages en ligne vérifiés le 29 novembre 2026. Cet article ne remplace pas un médecin."
+  it:
+    title: "Due percorsi visibili in una bozza OpenOnco"
+    summary: "Il Piano generato mostra il percorso predefinito e un’alternativa quando entrambi sono disponibili. Il primo non è una prova di superiorità clinica."
+    body:
+      - type: p
+        text: "Il [Generatore di piani](/it/try.html) presenta i percorsi disponibili in schede visibili, senza nascondere l’alternativa dietro un altro clic. Il primo è il percorso predefinito del motore, non una classifica clinica. La [pagina delle funzionalità](/it/capabilities.html) spiega che un Piano corrispondente è progettato per contenere almeno due percorsi; se sono meno, compare un avviso."
+      - type: p
+        text: "Immaginate di scegliere un esempio di linfoma integrato e del tutto inventato. Generate una bozza e leggete entrambe le schede, le motivazioni, i collegamenti alle fonti, le domande sui dati mancanti e lo stato della revisione. Se cambia un dettaglio, generate una nuova bozza prima di discuterla. L’esercizio confronta ipotesi; non sceglie una cura per una persona. Nel modulo pubblico usate solo esempi sintetici, mai dati reali dei pazienti."
+      - type: p
+        text: "L’implementazione mostra ogni percorso in una scheda separata e avverte del rischio di affidarsi automaticamente al primo. Le regole e il codice OpenOnco con licenza MIT sono verificabili, ma il risultato non è formalmente validato sul piano clinico. Un professionista qualificato deve verificare ogni decisione reale sulle fonti originali e sul contesto completo. Funzione, codice e pagine online verificati il 29 novembre 2026. Questo articolo non sostituisce il medico."
+  da:
+    title: "To synlige spor i et OpenOnco-udkast"
+    summary: "En genereret Plan viser standardsporet og et alternativ, når begge findes. Det første er motorens rute, ikke en påstand om at være bedre."
+    body:
+      - type: p
+        text: "[Plan Builder](/da/try.html) viser tilgængelige planspor som synlige kort i stedet for at gemme alternativet bag et ekstra klik. Det første spor er motorens standardrute, ikke en klinisk rangordning. [Funktionssiden](/da/capabilities.html) forklarer, at en matchende Plan er tænkt med mindst to spor; hvis der er færre, vises en advarsel."
+      - type: p
+        text: "Forestil dig at vælge et indbygget, helt opdigtet lymfomeksempel. Lav et udkast, og læs begge kort, begrundelser, kildelinks, spørgsmål om manglende oplysninger og revisionsstatus. Hvis en oplysning ændres, skal du lave et nyt udkast før samtalen. Øvelsen sammenligner antagelser; den vælger ikke behandling for et menneske. Brug kun syntetiske eksempler, aldrig rigtige patientoplysninger i den offentlige formular."
+      - type: p
+        text: "Implementeringen viser hvert spor som sit eget kort og advarer mod automatiseringsbias. OpenOncos regler og MIT-licenserede kode kan gennemgås, men outputtet er ikke formelt klinisk valideret. En kvalificeret læge skal kontrollere enhver virkelig beslutning mod originale kilder og hele konteksten. Funktion, kode og levende sider kontrolleret 29. november 2026. Artiklen erstatter ikke en læge."
+  sv:
+    title: "Två synliga spår i ett OpenOnco-utkast"
+    summary: "En genererad Plan visar standardspåret och ett alternativ när båda finns. Det första är motorns väg, inte ett påstående om att vara bättre."
+    body:
+      - type: p
+        text: "[Plan Builder](/sv/try.html) visar tillgängliga planspår som synliga kort i stället för att gömma alternativet bakom ett extra klick. Det första spåret är motorns standardväg, inte en klinisk rangordning. [Funktionssidan](/sv/capabilities.html) beskriver att en matchande Plan är tänkt att ha minst två spår; om det finns färre visas en varning."
+      - type: p
+        text: "Tänk dig att välja ett inbyggt, helt påhittat lymfomexempel. Skapa ett utkast och läs båda korten, skälen, källänkarna, frågorna om saknade uppgifter och granskningsstatus. Om en uppgift ändras, skapa ett nytt utkast före samtalet. Övningen jämför antaganden; den väljer inte behandling åt en person. Använd bara syntetiska exempel, aldrig riktiga patientuppgifter i det offentliga formuläret."
+      - type: p
+        text: "Implementationen visar varje spår i ett eget kort och varnar för automatiseringsbias. OpenOncos regler och MIT-licensierade kod kan granskas, men resultatet saknar formell klinisk validering. En kvalificerad läkare måste kontrollera varje verkligt beslut mot originalkällor och hela sammanhanget. Funktion, kod och livesidor kontrollerade 29 november 2026. Artikeln ersätter inte en läkare."
+  nb:
+    title: "To synlige spor i et OpenOnco-utkast"
+    summary: "En generert Plan viser standardsporet og et alternativ når begge finnes. Det første er motorens rute, ikke en påstand om at det er best."
+    body:
+      - type: p
+        text: "[Plan Builder](/nb/try.html) viser tilgjengelige planspor som synlige kort i stedet for å skjule alternativet bak et ekstra klikk. Det første sporet er motorens standardrute, ikke en klinisk rangering. [Funksjonssiden](/nb/capabilities.html) forklarer at en matchende Plan er utformet med minst to spor; hvis det finnes færre, vises en advarsel."
+      - type: p
+        text: "Tenk deg å velge et innebygd, helt oppdiktet lymfomeksempel. Lag et utkast og les begge kortene, begrunnelsene, kildelenkene, spørsmålene om manglende opplysninger og gjennomgangsstatus. Hvis en opplysning endres, lag et nytt utkast før samtalen. Øvelsen sammenligner antakelser; den velger ikke behandling for en person. Bruk bare syntetiske eksempler, aldri ekte pasientopplysninger i det offentlige skjemaet."
+      - type: p
+        text: "Implementeringen viser hvert spor i sitt eget kort og advarer mot automatiseringsskjevhet. OpenOncos regler og MIT-lisensierte kode kan inspiseres, men resultatet mangler formell klinisk validering. En kvalifisert lege må kontrollere enhver reell beslutning mot originalkilder og hele sammenhengen. Funksjon, kode og nettsider kontrollert 29. november 2026. Artikkelen erstatter ikke en lege."
+  fi:
+    title: "Kaksi näkyvää vaihtoehtoa OpenOnco-luonnoksessa"
+    summary: "Luotu suunnitelma näyttää oletuspolun ja vaihtoehdon, kun molemmat ovat saatavilla. Ensimmäinen on moottorin reitti, ei väite sen paremmuudesta."
+    body:
+      - type: p
+        text: "[Plan Builder](/fi/try.html) näyttää saatavilla olevat suunnitelmapolut näkyvinä kortteina eikä piilota vaihtoehtoa lisänapsautuksen taakse. Ensimmäinen on moottorin oletusreitti, ei kliininen paremmuusjärjestys. [Ominaisuussivu](/fi/capabilities.html) kertoo, että sopiva suunnitelma on tarkoitettu sisältämään vähintään kaksi polkua; jos niitä on vähemmän, näytetään varoitus."
+      - type: p
+        text: "Kuvittele valitsevasi sisäänrakennetun, täysin keksityn lymfoomaesimerkin. Luo luonnos ja lue molemmat kortit, perustelut, lähdelinkit, puuttuvia tietoja koskevat kysymykset ja tarkistustila. Jos tieto muuttuu, luo uusi luonnos ennen keskustelua. Harjoitus vertailee oletuksia; se ei valitse hoitoa ihmiselle. Käytä julkisessa lomakkeessa vain kuvitteellisia esimerkkejä, älä oikeita potilastietoja."
+      - type: p
+        text: "Toteutus näyttää jokaisen polun erillisenä korttina ja varoittaa automaatioon luottamisen harhasta. OpenOncon säännöt ja MIT-lisensoitu koodi ovat tarkastettavissa, mutta tulosta ei ole muodollisesti kliinisesti validoitu. Pätevän lääkärin on tarkistettava jokainen todellinen päätös alkuperäislähteistä ja koko asiayhteydestä. Ominaisuus, koodi ja julkiset sivut tarkistettu 29. marraskuuta 2026. Tämä artikkeli ei korvaa lääkäriä."
