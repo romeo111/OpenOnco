@@ -1,0 +1,127 @@
+slug: disease-coverage-matrix
+date: 2026-12-05
+published: 2026-12-05
+kind: project
+series: openonco-three-day
+series_format: platform
+author: OpenOnco
+tags: [platform, coverage, transparency, limitations]
+title:
+  en: "A map of what OpenOnco has—and what it lacks"
+  uk: "Мапа того, що є в OpenOnco, і чого бракує"
+summary:
+  en: "The disease coverage table shows recorded knowledge-base components and reviewer status. Its percentages are inventory measures, not clinical readiness scores."
+  uk: "Таблиця охоплення хвороб показує компоненти бази знань і стан перевірки. Її відсотки вимірюють наповнення, а не клінічну готовність."
+sources:
+  - citation: "OpenOnco disease coverage table and metric definitions. Live checked 5 December 2026."
+    id: https://openonco.info/diseases.html
+  - citation: "OpenOnco capabilities page, coverage and clinical limitations. Live checked 5 December 2026."
+    id: https://openonco.info/capabilities.html
+  - citation: "OpenOnco coverage metric implementation, commit 1655665627f45483ccf7f2a3d03b6112b9f0ce2b. Checked 5 December 2026."
+    id: https://github.com/romeo111/OpenOnco/blob/1655665627f45483ccf7f2a3d03b6112b9f0ce2b/scripts/disease_coverage_matrix.py
+body:
+  en:
+    - type: p
+      text: "The [disease coverage table](/diseases.html) lets you search by disease or ICD-10 code. Each row counts knowledge-base entries and shows whether first- and later-line algorithms, a questionnaire and a diagnostic workup are recorded. ‘Fill %’ counts how many of eight expected component types are present; ‘Ver %’ counts indications with at least two reviewer signoffs. Neither percentage measures accuracy, clinical validation or the quality of care."
+    - type: p
+      text: "For a fictional example, imagine a contributor searching for osteosarcoma before drafting an educational case. On the 5 December snapshot, its row shows two indications, no recorded regimen or line-of-therapy algorithm, 25% fill and 0% verified indications. That describes gaps in this repository, not the absence of treatments or evidence in medicine. The next step is to inspect original sources and missing entries, not infer a plan from the score."
+    - type: p
+      text: "The [capabilities page](/capabilities.html) calls the matrix an inventory rather than a measure of clinical completeness. The code defines the eight-part fill calculation and the two-signoff threshold; development-mode signoff exemptions help explain why many verification values are zero. Data, code and live pages checked 5 December 2026. This article does not replace a doctor."
+  uk:
+    - type: p
+      text: "[Таблиця охоплення хвороб](/ukr/diseases.html) дає змогу шукати за назвою хвороби або кодом МКХ-10. У кожному рядку підраховано записи бази знань і показано, чи є алгоритми першої та наступних ліній, опитувальник і діагностичний маршрут. «Fill %» рахує наявні типи з восьми очікуваних компонентів; «Ver %» — частку показань із підписами щонайменше двох рецензентів. Жоден показник не вимірює точність, клінічну валідацію чи якість допомоги."
+    - type: p
+      text: "Уявімо вигаданий приклад: автор шукає остеосаркому перед підготовкою навчального кейсу. У знімку від 5 грудня її рядок містить два показання, жодної внесеної схеми чи алгоритму за лініями терапії, 25% наповнення та 0% перевірених показань. Це прогалини саме цього репозиторію, а не відсутність методів лікування чи доказів у медицині. Далі слід перевірити першоджерела й відсутні записи, а не виводити план із відсотка."
+    - type: p
+      text: "[Сторінка можливостей](/ukr/capabilities.html) називає таблицю інвентаризацією, а не оцінкою клінічної повноти. Код визначає розрахунок за вісьмома компонентами і поріг двох підписів; винятки для режиму розробки частково пояснюють, чому багато значень перевірки дорівнюють нулю. Дані, код і живі сторінки перевірено 5 грудня 2026 року. Цей матеріал не замінює лікаря."
+translations:
+  es:
+    title: "Un mapa de lo que OpenOnco tiene y de lo que le falta"
+    summary: "La tabla de cobertura por enfermedad muestra los componentes de la base de conocimientos y su estado de revisión. Sus porcentajes miden el inventario, no la preparación clínica."
+    body:
+      - type: p
+        text: "La [tabla de cobertura por enfermedad](/es/diseases.html) permite buscar por enfermedad o código CIE-10. Cada fila cuenta las entradas de la base de conocimientos e indica si constan algoritmos de primera línea y líneas posteriores, un cuestionario y un estudio diagnóstico. «Fill %» cuenta cuántos de ocho tipos de componentes previstos están presentes; «Ver %» cuenta las indicaciones con la firma de al menos dos revisores. Ningún porcentaje mide la exactitud, la validación clínica ni la calidad asistencial."
+      - type: p
+        text: "Como ejemplo ficticio, imagine a alguien que busca osteosarcoma antes de redactar un caso educativo. En la instantánea del 5 de diciembre, la fila muestra dos indicaciones, ningún régimen ni algoritmo por línea de tratamiento registrado, 25 % de cobertura y 0 % de indicaciones verificadas. Son lagunas de este repositorio, no ausencia de tratamientos o evidencia en medicina. Corresponde revisar las fuentes originales y las entradas que faltan, no deducir un plan del porcentaje."
+      - type: p
+        text: "La [página de funciones](/es/capabilities.html) presenta la tabla como inventario, no como medida de exhaustividad clínica. El código define el cálculo de ocho componentes y el umbral de dos firmas; las exenciones del modo de desarrollo ayudan a explicar los numerosos valores de verificación en cero. Datos, código y páginas públicas comprobados el 5 de diciembre de 2026. Este artículo no sustituye a un médico."
+  pt:
+    title: "Um mapa do que o OpenOnco tem e do que lhe falta"
+    summary: "A tabela de cobertura por doença mostra componentes da base de conhecimento e o estado de revisão. As percentagens medem inventário, não preparação clínica."
+    body:
+      - type: p
+        text: "A [tabela de cobertura por doença](/pt/diseases.html) permite pesquisar por doença ou código CID-10. Cada linha conta os registos da base de conhecimento e mostra se existem algoritmos de primeira linha e linhas posteriores, um questionário e um percurso diagnóstico. «Fill %» conta quantos dos oito tipos de componentes esperados estão presentes; «Ver %» conta as indicações com assinaturas de pelo menos dois revisores. Nenhuma percentagem mede precisão, validação clínica ou qualidade dos cuidados."
+      - type: p
+        text: "Num exemplo fictício, imagine alguém a pesquisar osteossarcoma antes de escrever um caso educativo. No retrato de 5 de dezembro, a linha mostra duas indicações, nenhum regime ou algoritmo por linha terapêutica registado, 25% de preenchimento e 0% de indicações verificadas. São lacunas deste repositório, não ausência de tratamentos ou evidência na medicina. O passo seguinte é consultar as fontes originais e os registos em falta, não deduzir um plano da percentagem."
+      - type: p
+        text: "A [página de funcionalidades](/pt/capabilities.html) apresenta a tabela como inventário, não como medida de abrangência clínica. O código define o cálculo de oito componentes e o limiar de duas assinaturas; as isenções do modo de desenvolvimento ajudam a explicar muitos valores de verificação iguais a zero. Dados, código e páginas públicas verificados em 5 de dezembro de 2026. Este artigo não substitui um médico."
+  de:
+    title: "Eine Übersicht darüber, was OpenOnco enthält – und was fehlt"
+    summary: "Die Krankheitstabelle zeigt erfasste Wissensbausteine und den Prüfstatus. Ihre Prozentwerte messen den Bestand, nicht die klinische Einsatzreife."
+    body:
+      - type: p
+        text: "In der [Krankheitsübersicht](/de/diseases.html) lässt sich nach Erkrankung oder ICD-10-Code suchen. Jede Zeile zählt Einträge der Wissensbasis und zeigt, ob Algorithmen für die Erstlinie und spätere Linien, ein Fragebogen und eine diagnostische Abklärung erfasst sind. „Fill %“ zählt vorhandene Arten von acht erwarteten Bausteinen; „Ver %“ zählt Indikationen mit Freigaben von mindestens zwei Prüfenden. Keiner der Werte misst Genauigkeit, klinische Validierung oder Versorgungsqualität."
+      - type: p
+        text: "Ein fiktives Beispiel: Jemand sucht vor einem Lehrfall nach Osteosarkom. Im Stand vom 5. Dezember zeigt die Zeile zwei Indikationen, kein erfasstes Regime und keinen Algorithmus nach Therapielinie, 25 % Füllstand und 0 % verifizierte Indikationen. Das sind Lücken dieses Repositoriums, kein Beleg für fehlende Behandlungen oder medizinische Evidenz. Als Nächstes sind Originalquellen und fehlende Einträge zu prüfen; aus dem Prozentwert lässt sich kein Plan ableiten."
+      - type: p
+        text: "Die [Funktionsseite](/de/capabilities.html) bezeichnet die Tabelle als Bestandsaufnahme, nicht als Maß klinischer Vollständigkeit. Der Code legt die Berechnung aus acht Bausteinen und die Schwelle von zwei Freigaben fest; Ausnahmen im Entwicklungsmodus erklären mit, warum viele Prüfwerte null sind. Daten, Code und öffentliche Seiten geprüft am 5. Dezember 2026. Dieser Artikel ersetzt keine ärztliche Beratung."
+  fr:
+    title: "Une carte de ce que contient OpenOnco et de ses lacunes"
+    summary: "Le tableau de couverture par maladie montre les éléments de la base de connaissances et leur état de vérification. Ses pourcentages mesurent un inventaire, pas la préparation clinique."
+    body:
+      - type: p
+        text: "Le [tableau de couverture par maladie](/fr/diseases.html) permet une recherche par maladie ou code CIM-10. Chaque ligne compte les entrées de la base de connaissances et indique si des algorithmes de première ligne et des lignes suivantes, un questionnaire et un bilan diagnostique sont enregistrés. « Fill % » compte les types présents parmi huit éléments attendus ; « Ver % » compte les indications signées par au moins deux relecteurs. Aucun de ces taux ne mesure l'exactitude, la validation clinique ou la qualité des soins."
+      - type: p
+        text: "Dans un exemple fictif, imaginons une personne cherchant l'ostéosarcome avant de rédiger un cas pédagogique. Au 5 décembre, la ligne affiche deux indications, aucun protocole ni algorithme par ligne thérapeutique enregistré, 25 % de remplissage et 0 % d'indications vérifiées. Il s'agit de lacunes de ce dépôt, pas d'une absence de traitements ou de preuves en médecine. Il faut consulter les sources originales et les entrées manquantes, sans déduire un plan du pourcentage."
+      - type: p
+        text: "La [page des fonctionnalités](/fr/capabilities.html) présente ce tableau comme un inventaire, pas comme une mesure d'exhaustivité clinique. Le code définit le calcul en huit éléments et le seuil de deux signatures ; les exemptions du mode développement expliquent en partie les nombreux taux de vérification nuls. Données, code et pages publiques vérifiés le 5 décembre 2026. Cet article ne remplace pas un médecin."
+  it:
+    title: "Una mappa di ciò che OpenOnco contiene e di ciò che manca"
+    summary: "La tabella di copertura per malattia mostra le voci della base di conoscenza e lo stato di revisione. Le percentuali misurano un inventario, non l'idoneità clinica."
+    body:
+      - type: p
+        text: "La [tabella di copertura per malattia](/it/diseases.html) consente di cercare per malattia o codice ICD-10. Ogni riga conta le voci della base di conoscenza e indica se sono registrati algoritmi di prima linea e linee successive, un questionario e un percorso diagnostico. «Fill %» conta quanti degli otto tipi di elementi previsti sono presenti; «Ver %» conta le indicazioni con la firma di almeno due revisori. Nessuna delle due percentuali misura accuratezza, validazione clinica o qualità delle cure."
+      - type: p
+        text: "In un esempio inventato, immaginiamo qualcuno che cerchi l'osteosarcoma prima di scrivere un caso didattico. Nella fotografia del 5 dicembre, la riga mostra due indicazioni, nessun regime o algoritmo per linea terapeutica registrato, 25% di riempimento e 0% di indicazioni verificate. Sono lacune di questo archivio, non assenza di trattamenti o prove in medicina. Il passo successivo è controllare le fonti originali e le voci mancanti, non ricavare un piano dalla percentuale."
+      - type: p
+        text: "La [pagina delle funzionalità](/it/capabilities.html) definisce la tabella un inventario, non una misura di completezza clinica. Il codice stabilisce il calcolo su otto elementi e la soglia di due firme; le esenzioni della modalità di sviluppo aiutano a spiegare i molti valori di verifica pari a zero. Dati, codice e pagine pubbliche controllati il 5 dicembre 2026. Questo articolo non sostituisce un medico."
+  da:
+    title: "Et overblik over, hvad OpenOnco rummer og mangler"
+    summary: "Sygdomstabellen viser registrerede dele af vidensbasen og deres kontrolstatus. Procenterne måler indhold, ikke klinisk parathed."
+    body:
+      - type: p
+        text: "I [sygdomstabellen](/da/diseases.html) kan man søge på sygdom eller ICD-10-kode. Hver række tæller poster i vidensbasen og viser, om der er registreret algoritmer for første og senere behandlingslinjer, et spørgeskema og en diagnostisk udredning. ‘Fill %’ tæller, hvor mange af otte forventede komponenttyper der findes; ‘Ver %’ tæller indikationer med godkendelse fra mindst to faglige kontrollanter. Ingen af procenterne måler nøjagtighed, klinisk validering eller behandlingskvalitet."
+      - type: p
+        text: "Som opdigtet eksempel kan man forestille sig en bidragyder, der søger efter osteosarkom før et undervisningseksempel. I øjebliksbilledet fra 5. december har rækken to indikationer, intet registreret regime eller algoritme efter behandlingslinje, 25 % udfyldning og 0 % verificerede indikationer. Det er huller i dette arkiv, ikke et tegn på, at behandlinger eller medicinsk evidens mangler. Næste skridt er at kontrollere originalkilder og manglende poster, ikke at udlede en plan af procenten."
+      - type: p
+        text: "[Funktionssiden](/da/capabilities.html) beskriver tabellen som en opgørelse, ikke som mål for klinisk fuldstændighed. Koden fastlægger beregningen med otte dele og kravet om to godkendelser; undtagelser i udviklingstilstand forklarer delvist, hvorfor mange verifikationsværdier er nul. Data, kode og offentlige sider kontrolleret 5. december 2026. Denne artikel erstatter ikke en læge."
+  sv:
+    title: "En karta över vad OpenOnco har och saknar"
+    summary: "Sjukdomstabellen visar delar av kunskapsbasen och granskningsstatus. Procentsiffrorna mäter innehåll, inte klinisk beredskap."
+    body:
+      - type: p
+        text: "I [tabellen över sjukdomstäckning](/sv/diseases.html) kan man söka på sjukdom eller ICD-10-kod. Varje rad räknar poster i kunskapsbasen och visar om algoritmer för första och senare behandlingslinjer, ett frågeformulär och en diagnostisk utredning finns registrerade. ‘Fill %’ räknar hur många av åtta förväntade komponenttyper som finns; ‘Ver %’ räknar indikationer med godkännande från minst två granskare. Ingen procentsiffra mäter träffsäkerhet, klinisk validering eller vårdkvalitet."
+      - type: p
+        text: "I ett påhittat exempel söker en skribent efter osteosarkom inför ett utbildningsfall. I ögonblicksbilden från den 5 december visar raden två indikationer, ingen registrerad regim eller algoritm per behandlingslinje, 25 % ifyllnad och 0 % verifierade indikationer. Det är luckor i detta arkiv, inte bevis för att behandlingar eller medicinska belägg saknas. Nästa steg är att granska originalkällor och saknade poster, inte dra en behandlingsplan ur procentsiffran."
+      - type: p
+        text: "[Funktionssidan](/sv/capabilities.html) kallar tabellen en inventering, inte ett mått på klinisk fullständighet. Koden anger beräkningen med åtta delar och gränsen två godkännanden; undantag i utvecklingsläge bidrar till att förklara varför många verifieringsvärden är noll. Data, kod och offentliga sidor kontrollerade den 5 december 2026. Artikeln ersätter inte en läkare."
+  nb:
+    title: "En oversikt over hva OpenOnco har og mangler"
+    summary: "Sykdomstabellen viser deler av kunnskapsbasen og status for gjennomgang. Prosentene måler innhold, ikke klinisk beredskap."
+    body:
+      - type: p
+        text: "I [tabellen over sykdomsdekning](/nb/diseases.html) kan man søke etter sykdom eller ICD-10-kode. Hver rad teller oppføringer i kunnskapsbasen og viser om algoritmer for første og senere behandlingslinjer, et spørreskjema og en diagnostisk utredning er registrert. «Fill %» teller hvor mange av åtte forventede komponenttyper som finnes; «Ver %» teller indikasjoner med godkjenning fra minst to faglige kontrollører. Ingen av prosentene måler nøyaktighet, klinisk validering eller kvaliteten på helsehjelpen."
+      - type: p
+        text: "Som et oppdiktet eksempel kan vi tenke oss en bidragsyter som søker etter osteosarkom før et undervisningseksempel. I øyeblikksbildet fra 5. desember viser raden to indikasjoner, intet registrert regime eller algoritme etter behandlingslinje, 25 % utfylling og 0 % verifiserte indikasjoner. Dette er hull i dette arkivet, ikke fravær av behandlinger eller medisinsk dokumentasjon. Neste steg er å kontrollere originalkilder og manglende oppføringer, ikke utlede en plan av prosenten."
+      - type: p
+        text: "[Funksjonssiden](/nb/capabilities.html) beskriver tabellen som en oversikt, ikke et mål på klinisk fullstendighet. Koden definerer beregningen med åtte deler og terskelen på to godkjenninger; unntak i utviklingsmodus bidrar til å forklare hvorfor mange verifikasjonsverdier er null. Data, kode og offentlige sider kontrollert 5. desember 2026. Denne artikkelen erstatter ikke en lege."
+  fi:
+    title: "Kartta siitä, mitä OpenOncossa on ja mitä puuttuu"
+    summary: "Tautikohtainen kattavuustaulukko näyttää tietokannan osat ja tarkastustilan. Prosentit kuvaavat sisältöä, eivät kliinistä valmiutta."
+    body:
+      - type: p
+        text: "[Tautikohtaisesta kattavuustaulukosta](/fi/diseases.html) voi hakea taudilla tai ICD-10-koodilla. Kukin rivi laskee tietokannan merkinnät ja näyttää, onko ensilinjan ja myöhempien hoitolinjojen algoritmeja, kyselylomaketta ja diagnostista selvitystä kirjattu. ‘Fill %’ laskee, montako kahdeksasta odotetusta osatyypistä on mukana; ‘Ver %’ laskee käyttöaiheet, joilla on vähintään kahden arvioijan hyväksyntä. Kumpikaan prosentti ei mittaa tarkkuutta, kliinistä validointia tai hoidon laatua."
+      - type: p
+        text: "Kuvitellaan keksitty esimerkki: kirjoittaja etsii osteosarkoomaa ennen opetustapauksen laatimista. Joulukuun 5. päivän tilanteessa rivillä on kaksi käyttöaihetta, ei kirjattua hoito-ohjelmaa eikä hoitolinjan mukaista algoritmia, 25 % täyttöaste ja 0 % varmennettuja käyttöaiheita. Nämä ovat tämän tietovarannon aukkoja, eivät osoitus siitä, ettei lääketieteessä olisi hoitoja tai näyttöä. Seuraavaksi tulee tarkistaa alkuperäislähteet ja puuttuvat merkinnät, ei päätellä suunnitelmaa prosentista."
+      - type: p
+        text: "[Ominaisuussivu](/fi/capabilities.html) kuvaa taulukkoa inventaarioksi, ei kliinisen täydellisyyden mittariksi. Koodi määrittelee kahdeksan osan laskennan ja kahden hyväksynnän rajan; kehitystilan poikkeukset selittävät osin, miksi monet varmennusarvot ovat nolla. Tiedot, koodi ja julkiset sivut tarkistettu 5. joulukuuta 2026. Tämä artikkeli ei korvaa lääkäriä."
