@@ -1,0 +1,131 @@
+slug: deciphex-dcx-osprey-mini
+date: 2026-12-12
+published: 2026-12-12
+kind: explainer
+series: openonco-startups-daily
+series_format: startup
+author: OpenOnco
+tags: [startup, digital-pathology, foundation-model, licensing, evidence]
+title:
+  en: "Deciphex releases pathology model weights, with research-use limits"
+  uk: "Deciphex оприлюднила ваги моделі для цифрової патології з обмеженнями"
+summary:
+  en: "DCX-Osprey-mini can turn tissue-image tiles into features for research. Its gated, noncommercial weights and company-run benchmarks should not be mistaken for a validated diagnostic tool."
+  uk: "DCX-Osprey-mini перетворює фрагменти зображень тканин на ознаки для досліджень. Доступ до ваг обмежений, а заявлені компанією тести не є клінічною валідацією діагностичного інструмента."
+sources:
+  - citation: "Deciphex, dated release announcement, 10 December 2026. Checked 12 December 2026."
+    id: https://www.deciphex.com/news/dcx-osprey-mini-giant-model-performance-at-a-fraction-of-the-size
+  - citation: "Deciphex Research, model architecture, training and benchmark methods, December 2026. Checked 12 December 2026."
+    id: https://www.deciphex.com/cipherx/release-dcx-osprey-mini
+  - citation: "Deciphex model repository metadata: public listing, automatic access gate, CC BY-NC-ND 4.0 and listed files. Checked 12 December 2026."
+    id: https://huggingface.co/api/models/Deciphex/DCX-Osprey-mini
+  - citation: "OpenOnco public code and MIT licence. Checked 12 December 2026."
+    id: https://github.com/romeo111/OpenOnco
+  - citation: "OpenOnco capabilities and clinician-review limits. Checked 12 December 2026."
+    id: https://openonco.info/capabilities.html
+body:
+  en:
+    - type: p
+      text: "On 10 December 2026, Deciphex announced DCX-Osprey-mini, a smaller foundation model for digital pathology. Its [technical description](https://www.deciphex.com/cipherx/release-dcx-osprey-mini) lists about 86 million parameters and 224 × 224-pixel H&E tissue-image tiles. The model converts tiles into numerical features for downstream research; the released model alone does not diagnose cancer or recommend treatment. Deciphex says it belongs to the model family used by its CipherX pathology platform."
+    - type: p
+      text: "Deciphex reports strong results on eva, THUNDER and PLISM, with speed measured on one H100 GPU. These are company-run benchmark results compared partly with public leaderboard scores, not independent prospective evidence of diagnostic performance or patient benefit. The [Hugging Face repository](https://huggingface.co/Deciphex/DCX-Osprey-mini) lists a weight file and model code, but access is gated and its licence is CC BY-NC-ND 4.0: noncommercial, no-derivatives terms. Published weights therefore do not mean unrestricted open-source use. No commercial price is stated in the sources checked."
+    - type: p
+      text: "[OpenOnco](https://openonco.info/capabilities.html) is free, with MIT-licensed code and inspectable, source-linked rules for structured oncology information and drafts for clinician review. It does not analyze tissue images or supply a pathology foundation model. The tools address different stages and could complement each other; no direct comparison establishes clinical superiority. Sources and products checked 12 December 2026. This article does not replace a doctor."
+  uk:
+    - type: p
+      text: "10 грудня 2026 року Deciphex оголосила про DCX-Osprey-mini — меншу фундаментальну модель для цифрової патології. У [технічному описі](https://www.deciphex.com/cipherx/release-dcx-osprey-mini) вказано близько 86 мільйонів параметрів і фрагменти зображень тканин з фарбуванням H&E розміром 224 × 224 пікселі. Модель перетворює фрагменти на числові ознаки для подальших досліджень; сама по собі вона не діагностує рак і не радить лікування. За повідомленням Deciphex, це частина сімейства моделей, яке використовує її платформа CipherX."
+    - type: p
+      text: "Deciphex повідомляє про високі результати у тестах eva, THUNDER і PLISM та швидкість, виміряну на одному GPU H100. Це тести, проведені компанією, частково з порівнянням із публічними таблицями результатів, а не незалежний проспективний доказ точності діагностики чи користі для пацієнтів. У [репозиторії Hugging Face](https://huggingface.co/Deciphex/DCX-Osprey-mini) зазначено файл ваг і код моделі, але доступ обмежено, а ліцензія CC BY-NC-ND 4.0 дозволяє лише некомерційне використання без поширення похідних матеріалів. Публікація ваг не означає необмеженого використання відкритого коду. У перевірених джерелах немає публічної ціни для комерційного застосування."
+    - type: p
+      text: "[OpenOnco](https://openonco.info/ukr/capabilities.html) безкоштовний: його код має ліцензію MIT, а правила для структурованих онкологічних даних можна перевірити за джерелами; чернетки потребують перевірки лікарем. Він не аналізує зображення тканин і не надає фундаментальної моделі для патології. Інструменти працюють на різних етапах і можуть доповнювати один одного; пряме порівняння не доводить клінічної переваги. Джерела й продукти перевірено 12 грудня 2026 року. Ця стаття не замінює консультації лікаря."
+translations:
+  es:
+    title: "Deciphex publica pesos de un modelo de patología con límites de investigación"
+    summary: "DCX-Osprey-mini convierte fragmentos de imágenes de tejido en características para investigación. Sus pesos con acceso restringido y uso no comercial y las pruebas de la empresa no equivalen a una herramienta diagnóstica validada."
+    body:
+      - type: p
+        text: "El 10 de diciembre de 2026, Deciphex anunció DCX-Osprey-mini, un modelo fundacional más pequeño para patología digital. Su [descripción técnica](https://www.deciphex.com/cipherx/release-dcx-osprey-mini) indica unos 86 millones de parámetros y fragmentos de imágenes de tejido H&E de 224 × 224 píxeles. Convierte esos fragmentos en características numéricas para investigación posterior; por sí solo no diagnostica cáncer ni recomienda tratamientos. Según Deciphex, pertenece a la familia de modelos utilizada en su plataforma CipherX."
+      - type: p
+        text: "Deciphex comunica buenos resultados en eva, THUNDER y PLISM y una velocidad medida con una sola GPU H100. Son pruebas realizadas por la empresa y comparadas en parte con tablas públicas, no evidencia prospectiva independiente de rendimiento diagnóstico o beneficio para pacientes. El [repositorio de Hugging Face](https://huggingface.co/Deciphex/DCX-Osprey-mini) enumera un archivo de pesos y código del modelo, pero el acceso está restringido y la licencia CC BY-NC-ND 4.0 impone uso no comercial y prohíbe distribuir derivados. Publicar pesos no equivale a uso libre de código abierto. Las fuentes consultadas no indican precio comercial."
+      - type: p
+        text: "[OpenOnco](https://openonco.info/es/capabilities.html) es gratuito, con código MIT y reglas verificables enlazadas a fuentes para datos oncológicos estructurados y borradores que requieren revisión médica. No analiza imágenes de tejido ni ofrece un modelo fundacional de patología. Los instrumentos operan en etapas distintas y pueden complementarse; ninguna comparación directa demuestra superioridad clínica. Fuentes y productos verificados el 12 de diciembre de 2026. Este artículo no sustituye a un médico."
+  pt:
+    title: "Deciphex publica pesos de modelo de patologia com limites para investigação"
+    summary: "O DCX-Osprey-mini transforma fragmentos de imagens de tecido em características para investigação. Pesos com acesso condicionado e uso não comercial, e testes da empresa, não equivalem a uma ferramenta diagnóstica validada."
+    body:
+      - type: p
+        text: "Em 10 de dezembro de 2026, a Deciphex anunciou o DCX-Osprey-mini, um modelo fundacional menor para patologia digital. A [descrição técnica](https://www.deciphex.com/cipherx/release-dcx-osprey-mini) indica cerca de 86 milhões de parâmetros e fragmentos de imagens H&E de tecido de 224 × 224 píxeis. Converte-os em características numéricas para investigação posterior; sozinho não diagnostica cancro nem recomenda tratamento. Segundo a Deciphex, integra a família de modelos usada na plataforma CipherX."
+      - type: p
+        text: "A Deciphex relata bons resultados em eva, THUNDER e PLISM e velocidade medida numa única GPU H100. São testes feitos pela empresa, comparados em parte com classificações públicas, não prova prospetiva independente de desempenho diagnóstico ou benefício para doentes. O [repositório Hugging Face](https://huggingface.co/Deciphex/DCX-Osprey-mini) lista pesos e código do modelo, mas o acesso é condicionado e a licença CC BY-NC-ND 4.0 limita o uso a fins não comerciais e veda a distribuição de derivados. Publicar pesos não significa uso livre de código aberto. As fontes consultadas não indicam preço comercial."
+      - type: p
+        text: "O [OpenOnco](https://openonco.info/pt/capabilities.html) é gratuito, com código MIT e regras verificáveis ligadas a fontes para dados oncológicos estruturados e rascunhos que exigem revisão médica. Não analisa imagens de tecido nem fornece um modelo fundacional de patologia. As ferramentas atuam em etapas diferentes e podem complementar-se; nenhuma comparação direta demonstra superioridade clínica. Fontes e produtos verificados em 12 de dezembro de 2026. Este artigo não substitui um médico."
+  de:
+    title: "Deciphex veröffentlicht Gewichte eines Pathologiemodells mit Forschungsauflagen"
+    summary: "DCX-Osprey-mini wandelt Gewebebild-Ausschnitte in Merkmale für die Forschung um. Zugangsbeschränkte, nicht kommerziell lizenzierte Gewichte und Firmentests sind kein validiertes Diagnostikwerkzeug."
+    body:
+      - type: p
+        text: "Am 10. Dezember 2026 kündigte Deciphex DCX-Osprey-mini an, ein kleineres Foundation-Modell für die digitale Pathologie. Die [technische Beschreibung](https://www.deciphex.com/cipherx/release-dcx-osprey-mini) nennt etwa 86 Millionen Parameter und 224 × 224 Pixel große H&E-Gewebebildausschnitte. Das Modell wandelt Ausschnitte in numerische Merkmale für weitere Forschung um; allein diagnostiziert es keinen Krebs und empfiehlt keine Behandlung. Laut Deciphex gehört es zur Modellfamilie der Plattform CipherX."
+      - type: p
+        text: "Deciphex meldet gute Ergebnisse bei eva, THUNDER und PLISM sowie eine auf einer H100-GPU gemessene Geschwindigkeit. Das sind unternehmenseigene Tests mit teils öffentlichen Ranglisten als Vergleich, kein unabhängiger prospektiver Nachweis diagnostischer Leistung oder eines Patientennutzens. Das [Hugging-Face-Repository](https://huggingface.co/Deciphex/DCX-Osprey-mini) listet Gewichte und Modellcode; der Zugang ist jedoch beschränkt und die Lizenz CC BY-NC-ND 4.0 erlaubt nur nicht kommerzielle Nutzung ohne Verbreitung von Bearbeitungen. Veröffentlichte Gewichte bedeuten daher keine uneingeschränkte Open-Source-Nutzung. Die geprüften Quellen nennen keinen kommerziellen Preis."
+      - type: p
+        text: "[OpenOnco](https://openonco.info/de/capabilities.html) ist kostenlos, mit MIT-Code und überprüfbaren, quellengestützten Regeln für strukturierte Onkologiedaten; Entwürfe erfordern ärztliche Prüfung. Es analysiert keine Gewebebilder und bietet kein pathologisches Foundation-Modell. Die Werkzeuge betreffen verschiedene Schritte und können sich ergänzen; eine direkte Studie belegt keine klinische Überlegenheit. Quellen und Produkte geprüft am 12. Dezember 2026. Dieser Artikel ersetzt keine ärztliche Beratung."
+  fr:
+    title: "Deciphex publie les poids d’un modèle de pathologie sous conditions de recherche"
+    summary: "DCX-Osprey-mini transforme des fragments d’images tissulaires en caractéristiques pour la recherche. Ses poids à accès contrôlé et usage non commercial, ainsi que les tests internes, ne constituent pas une validation diagnostique."
+    body:
+      - type: p
+        text: "Le 10 décembre 2026, Deciphex a annoncé DCX-Osprey-mini, un modèle fondation plus petit pour la pathologie numérique. Sa [description technique](https://www.deciphex.com/cipherx/release-dcx-osprey-mini) indique environ 86 millions de paramètres et des fragments d’images de tissus colorés H&E de 224 × 224 pixels. Il transforme ces fragments en caractéristiques numériques pour la recherche en aval; seul, il ne diagnostique pas le cancer et ne recommande aucun traitement. Selon Deciphex, il appartient à la famille de modèles utilisée par CipherX."
+      - type: p
+        text: "Deciphex annonce de bons résultats sur eva, THUNDER et PLISM et une vitesse mesurée sur un seul GPU H100. Ces essais réalisés par l’entreprise, comparés en partie à des classements publics, ne prouvent pas indépendamment et prospectivement la performance diagnostique ni un bénéfice pour les patients. Le [dépôt Hugging Face](https://huggingface.co/Deciphex/DCX-Osprey-mini) répertorie des poids et le code du modèle, mais son accès est contrôlé et la licence CC BY-NC-ND 4.0 limite l’usage au non-commercial et interdit la diffusion de dérivés. Des poids publiés ne signifient pas un code ouvert sans restriction. Les sources consultées n’indiquent pas de prix commercial."
+      - type: p
+        text: "[OpenOnco](https://openonco.info/fr/capabilities.html) est gratuit, avec un code sous licence MIT et des règles vérifiables reliées aux sources pour des données oncologiques structurées; ses ébauches nécessitent une revue médicale. Il n’analyse pas les images tissulaires et ne fournit pas de modèle fondation de pathologie. Les outils interviennent à des étapes différentes et peuvent se compléter; aucune comparaison directe ne prouve de supériorité clinique. Sources et produits vérifiés le 12 décembre 2026. Cet article ne remplace pas un médecin."
+  it:
+    title: "Deciphex pubblica i pesi di un modello patologico con limiti per la ricerca"
+    summary: "DCX-Osprey-mini trasforma frammenti di immagini tissutali in caratteristiche per la ricerca. Pesi con accesso controllato e uso non commerciale, e test aziendali, non equivalgono a uno strumento diagnostico validato."
+    body:
+      - type: p
+        text: "Il 10 dicembre 2026 Deciphex ha annunciato DCX-Osprey-mini, un modello fondazionale più piccolo per la patologia digitale. La [descrizione tecnica](https://www.deciphex.com/cipherx/release-dcx-osprey-mini) indica circa 86 milioni di parametri e frammenti di immagini tissutali H&E di 224 × 224 pixel. Li converte in caratteristiche numeriche per la ricerca successiva; da solo non diagnostica il cancro né raccomanda cure. Secondo Deciphex appartiene alla famiglia di modelli usata dalla piattaforma CipherX."
+      - type: p
+        text: "Deciphex riferisce buoni risultati su eva, THUNDER e PLISM e una velocità misurata con una sola GPU H100. Sono test condotti dall’azienda, confrontati in parte con classifiche pubbliche, non prove prospettiche indipendenti di prestazioni diagnostiche o benefici per i pazienti. Il [repository Hugging Face](https://huggingface.co/Deciphex/DCX-Osprey-mini) elenca pesi e codice del modello, ma l’accesso è controllato e la licenza CC BY-NC-ND 4.0 limita l’uso a fini non commerciali e vieta la distribuzione di derivati. Pesi pubblicati non equivalgono a uso open source illimitato. Le fonti consultate non indicano un prezzo commerciale."
+      - type: p
+        text: "[OpenOnco](https://openonco.info/it/capabilities.html) è gratuito, con codice MIT e regole verificabili collegate alle fonti per dati oncologici strutturati; le bozze richiedono revisione medica. Non analizza immagini tissutali né offre un modello fondazionale di patologia. Gli strumenti operano in fasi diverse e possono integrarsi; nessun confronto diretto dimostra superiorità clinica. Fonti e prodotti verificati il 12 dicembre 2026. Questo articolo non sostituisce un medico."
+  da:
+    title: "Deciphex frigiver vægte til patologimodel med forskningsbegrænsninger"
+    summary: "DCX-Osprey-mini omsætter vævsbilledfelter til egenskaber til forskning. Adgangsbegrænsede, ikke-kommercielle vægte og virksomhedens egne test er ikke et valideret diagnostisk værktøj."
+    body:
+      - type: p
+        text: "Den 10. december 2026 annoncerede Deciphex DCX-Osprey-mini, en mindre grundmodel til digital patologi. Den [tekniske beskrivelse](https://www.deciphex.com/cipherx/release-dcx-osprey-mini) angiver omkring 86 millioner parametre og H&E-farvede vævsbilledfelter på 224 × 224 pixel. Modellen omsætter felterne til talbaserede egenskaber til videre forskning; alene diagnosticerer den ikke kræft og anbefaler ikke behandling. Ifølge Deciphex tilhører den modelfamilien bag CipherX."
+      - type: p
+        text: "Deciphex rapporterer gode resultater på eva, THUNDER og PLISM og hastighed målt på én H100-GPU. Det er virksomhedens egne test, delvist sammenlignet med offentlige ranglister, ikke uafhængig prospektiv dokumentation for diagnostisk ydelse eller patientgevinst. [Hugging Face-arkivet](https://huggingface.co/Deciphex/DCX-Osprey-mini) opregner vægte og modelkode, men adgangen er begrænset, og licensen CC BY-NC-ND 4.0 tillader kun ikke-kommerciel brug uden distribution af afledte værker. Offentliggjorte vægte betyder ikke ubegrænset open source-brug. De kontrollerede kilder angiver ingen kommerciel pris."
+      - type: p
+        text: "[OpenOnco](https://openonco.info/da/capabilities.html) er gratis med MIT-licenseret kode og efterprøvelige, kildebelagte regler for strukturerede kræftdata; udkast kræver lægelig gennemgang. Det analyserer ikke vævsbilleder og tilbyder ikke en patologisk grundmodel. Værktøjerne virker på forskellige trin og kan supplere hinanden; ingen direkte sammenligning viser klinisk overlegenhed. Kilder og produkter kontrolleret 12. december 2026. Artiklen erstatter ikke en læge."
+  sv:
+    title: "Deciphex släpper vikter till patologimodell med forskningsbegränsningar"
+    summary: "DCX-Osprey-mini gör om vävnadsbildrutor till egenskaper för forskning. Åtkomststyrda, icke-kommersiella vikter och företagets tester är inte ett validerat diagnostiskt verktyg."
+    body:
+      - type: p
+        text: "Den 10 december 2026 presenterade Deciphex DCX-Osprey-mini, en mindre grundmodell för digital patologi. Den [tekniska beskrivningen](https://www.deciphex.com/cipherx/release-dcx-osprey-mini) anger cirka 86 miljoner parametrar och H&E-färgade vävnadsbildrutor på 224 × 224 pixlar. Modellen gör om bildrutorna till numeriska egenskaper för vidare forskning; den diagnostiserar inte cancer eller rekommenderar behandling på egen hand. Enligt Deciphex hör den till modellfamiljen bakom CipherX."
+      - type: p
+        text: "Deciphex rapporterar goda resultat på eva, THUNDER och PLISM samt hastighet mätt med en enda H100-GPU. Det är företagets egna tester, delvis jämförda med offentliga topplistor, inte oberoende prospektiva belägg för diagnostisk prestanda eller patientnytta. [Hugging Face-förrådet](https://huggingface.co/Deciphex/DCX-Osprey-mini) listar vikter och modellkod, men åtkomsten är begränsad och licensen CC BY-NC-ND 4.0 medger bara icke-kommersiell användning utan spridning av bearbetningar. Publicerade vikter innebär inte obegränsad användning av öppen källkod. De granskade källorna anger inget kommersiellt pris."
+      - type: p
+        text: "[OpenOnco](https://openonco.info/sv/capabilities.html) är gratis med MIT-licensierad kod och kontrollerbara, källanknutna regler för strukturerade cancerdata; utkast kräver läkargranskning. Det analyserar inte vävnadsbilder och erbjuder ingen patologisk grundmodell. Verktygen verkar i olika steg och kan komplettera varandra; ingen direkt jämförelse visar klinisk överlägsenhet. Källor och produkter kontrollerade 12 december 2026. Artikeln ersätter inte en läkare."
+  nb:
+    title: "Deciphex deler vekter til patologimodell med forskningsbegrensninger"
+    summary: "DCX-Osprey-mini gjør vevsbildefelter om til egenskaper for forskning. Tilgangsbegrensede, ikke-kommersielle vekter og selskapets tester er ikke et validert diagnostisk verktøy."
+    body:
+      - type: p
+        text: "10. desember 2026 kunngjorde Deciphex DCX-Osprey-mini, en mindre grunnmodell for digital patologi. Den [tekniske beskrivelsen](https://www.deciphex.com/cipherx/release-dcx-osprey-mini) angir omtrent 86 millioner parametere og H&E-fargede vevsbildefelter på 224 × 224 piksler. Modellen gjør feltene om til numeriske egenskaper for videre forskning; alene diagnostiserer den ikke kreft og anbefaler ikke behandling. Ifølge Deciphex tilhører den modellfamilien bak CipherX."
+      - type: p
+        text: "Deciphex rapporterer gode resultater på eva, THUNDER og PLISM samt hastighet målt på én H100-GPU. Dette er selskapets egne tester, delvis sammenlignet med offentlige rangeringer, ikke uavhengig prospektiv dokumentasjon på diagnostisk ytelse eller pasientnytte. [Hugging Face-lageret](https://huggingface.co/Deciphex/DCX-Osprey-mini) oppgir vekter og modellkode, men tilgangen er begrenset og lisensen CC BY-NC-ND 4.0 tillater bare ikke-kommersiell bruk uten distribusjon av bearbeidede verk. Publiserte vekter betyr ikke ubegrenset bruk av åpen kildekode. Kildene vi kontrollerte, oppgir ingen kommersiell pris."
+      - type: p
+        text: "[OpenOnco](https://openonco.info/nb/capabilities.html) er gratis, med MIT-lisensiert kode og etterprøvbare, kildekoblede regler for strukturerte kreftdata; utkast krever legevurdering. Det analyserer ikke vevsbilder og tilbyr ingen patologisk grunnmodell. Verktøyene virker på ulike trinn og kan utfylle hverandre; ingen direkte sammenligning viser klinisk overlegenhet. Kilder og produkter kontrollert 12. desember 2026. Artikkelen erstatter ikke en lege."
+  fi:
+    title: "Deciphex julkaisi patologiamallin painot tutkimuskäytön rajoituksin"
+    summary: "DCX-Osprey-mini muuntaa kudoskuvien osat tutkimuksessa käytettäviksi piirteiksi. Käyttöehdolliset, ei-kaupalliset painot ja yhtiön omat vertailut eivät tarkoita validoitua diagnostista työkalua."
+    body:
+      - type: p
+        text: "Deciphex julkisti 10. joulukuuta 2026 DCX-Osprey-minin, pienemmän digitaalisen patologian perusmallin. [Teknisen kuvauksen](https://www.deciphex.com/cipherx/release-dcx-osprey-mini) mukaan siinä on noin 86 miljoonaa parametria ja se käsittelee 224 × 224 pikselin H&E-värjättyjä kudoskuvan osia. Malli muuntaa osat numeerisiksi piirteiksi jatkotutkimusta varten; yksin se ei diagnosoi syöpää eikä suosittele hoitoa. Deciphexin mukaan se kuuluu CipherX-alustassa käytettyyn malliperheeseen."
+      - type: p
+        text: "Deciphex kertoo hyvistä tuloksista eva-, THUNDER- ja PLISM-vertailuissa sekä yhdellä H100-grafiikkasuorittimella mitatusta nopeudesta. Yhtiön omia testejä on verrattu osin julkisiin tulostaulukoihin; ne eivät ole riippumatonta prospektiivista näyttöä diagnostisesta suorituskyvystä tai potilashyödystä. [Hugging Face -tietovarasto](https://huggingface.co/Deciphex/DCX-Osprey-mini) listaa painot ja mallikoodin, mutta käyttö edellyttää pääsyä ja CC BY-NC-ND 4.0 -lisenssi sallii vain ei-kaupallisen käytön ilman muunnelmien levitystä. Julkaistut painot eivät tarkoita rajoittamatonta avointa lähdekoodia. Tarkistetuissa lähteissä ei ilmoiteta kaupallista hintaa."
+      - type: p
+        text: "[OpenOnco](https://openonco.info/fi/capabilities.html) on maksuton, ja sen koodi on MIT-lisensoitu; rakenteisten syöpätietojen lähteisiin sidotut säännöt voi tarkistaa, ja luonnokset vaativat lääkärin tarkistuksen. Se ei analysoi kudoskuvia eikä tarjoa patologian perusmallia. Työkalut toimivat eri vaiheissa ja voivat täydentää toisiaan; suora vertailu ei osoita kliinistä paremmuutta. Lähteet ja tuotteet tarkistettu 12. joulukuuta 2026. Tämä artikkeli ei korvaa lääkäriä."
