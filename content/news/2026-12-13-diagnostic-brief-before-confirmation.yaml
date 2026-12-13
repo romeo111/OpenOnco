@@ -1,0 +1,131 @@
+slug: diagnostic-brief-before-confirmation
+date: 2026-12-13
+published: 2026-12-13
+kind: project
+series: openonco-three-day
+series_format: platform
+author: OpenOnco
+tags: [platform, diagnostic-mode, uncertainty, clinician-review]
+title:
+  en: "A diagnostic brief before a diagnosis is confirmed"
+  uk: "Діагностичний план до підтвердження діагнозу"
+summary:
+  en: "OpenOnco's diagnostic engine handles a suspicion-only profile separately from treatment planning. A synthetic example produces workup questions without treatment tracks."
+  uk: "Діагностичний рушій OpenOnco окремо обробляє профіль із лише підозрою на хворобу. У вигаданому прикладі він формує питання для обстеження без варіантів лікування."
+sources:
+  - citation: "OpenOnco capabilities, diagnostic-mode boundary and clinical limits. Live checked 13 December 2026."
+    id: https://openonco.info/capabilities.html
+  - citation: "OpenOnco, public generated case for the synthetic suspected-lymphoma profile. Live checked 13 December 2026."
+    id: https://openonco.info/cases/diagnostic-lymphoma-suspect.html
+  - citation: "OpenOnco diagnostic engine: mode detection, confirmed-diagnosis gate and DiagnosticPlan construction, commit f8aff6b7bb7909a6c86d7ccf81dc63a9df88a06a. Checked 13 December 2026."
+    id: https://github.com/romeo111/OpenOnco/blob/f8aff6b7bb7909a6c86d7ccf81dc63a9df88a06a/knowledge_base/engine/diagnostic.py
+  - citation: "OpenOnco CLI dispatch to diagnostic mode, commit f8aff6b7bb7909a6c86d7ccf81dc63a9df88a06a. Checked 13 December 2026."
+    id: https://github.com/romeo111/OpenOnco/blob/f8aff6b7bb7909a6c86d7ccf81dc63a9df88a06a/knowledge_base/engine/cli.py
+  - citation: "OpenOnco synthetic suspicion-only input and diagnostic-mode tests, commit f8aff6b7bb7909a6c86d7ccf81dc63a9df88a06a. Checked 13 December 2026."
+    id: https://github.com/romeo111/OpenOnco/blob/f8aff6b7bb7909a6c86d7ccf81dc63a9df88a06a/examples/patient_diagnostic_lymphoma_suspect.json
+body:
+  en:
+    - type: p
+      text: "A suspected cancer is not a confirmed diagnosis. OpenOnco has a separate diagnostic-mode entry point for a profile that contains a disease suspicion but no confirmed disease identifier or histology code. The command-line interface detects this shape and calls `generate_diagnostic_brief()` instead of the treatment route. The diagnostic function rejects a profile that already has a confirmed diagnosis. Its `DiagnosticPlan` contains workup steps and questions, not treatment tracks or a regimen. This is a boundary in the current engine, not a claim that every OpenOnco interface behaves identically."
+    - type: p
+      text: "We ran the repository's [fictional suspected-lymphoma profile](https://github.com/romeo111/OpenOnco/blob/f8aff6b7bb7909a6c86d7ccf81dc63a9df88a06a/examples/patient_diagnostic_lymphoma_suspect.json) directly through the current diagnostic engine. It returned diagnostic mode, matched `WORKUP-SUSPECTED-LYMPHOMA`, and produced 23 workup steps and 11 mandatory questions, with no treatment tracks. The [public rendered example](https://openonco.info/cases/diagnostic-lymphoma-suspect.html) shows those counts and an MDT discussion section. They describe one synthetic input, not a checklist for a real person."
+    - type: p
+      text: "The [capabilities page](https://openonco.info/capabilities.html) describes the intended diagnosis boundary. A workup draft does not confirm cancer, establish which tests are appropriate for someone, or demonstrate clinical validation. A qualified clinician must review the history, pathology and any next steps. This example verifies the engine and a public generated page; it is not a live Tumor Board run or a test of every Plan Builder path. Code, documentation and live page checked 13 December 2026. This article does not replace a doctor."
+  uk:
+    - type: p
+      text: "Підозра на рак — не підтверджений діагноз. В OpenOnco є окремий вхід діагностичного режиму для профілю з підозрою на хворобу, але без підтвердженого ідентифікатора хвороби чи коду гістології. Командний інтерфейс розпізнає такий профіль і викликає `generate_diagnostic_brief()` замість маршруту лікування. Діагностична функція відхиляє профіль з уже підтвердженим діагнозом. Її `DiagnosticPlan` містить кроки обстеження й питання, а не варіанти лікування чи схему. Це межа в поточному рушії, а не твердження, що кожен інтерфейс OpenOnco працює однаково."
+    - type: p
+      text: "Ми запустили [вигаданий профіль із підозрою на лімфому](https://github.com/romeo111/OpenOnco/blob/f8aff6b7bb7909a6c86d7ccf81dc63a9df88a06a/examples/patient_diagnostic_lymphoma_suspect.json) з репозиторію безпосередньо через актуальний діагностичний рушій. Він повернув діагностичний режим, зіставив `WORKUP-SUSPECTED-LYMPHOMA` і сформував 23 кроки обстеження та 11 обов’язкових питань без варіантів лікування. [Публічний згенерований приклад](https://openonco.info/ukr/cases/diagnostic-lymphoma-suspect.html) показує ці кількості й розділ для обговорення мультидисциплінарною командою. Це результат для одного вигаданого профілю, а не перелік дій для реальної людини."
+    - type: p
+      text: "[Сторінка можливостей](https://openonco.info/ukr/capabilities.html) описує заплановане розмежування до та після підтвердження діагнозу. Чернетка обстеження не підтверджує рак, не визначає належні конкретній людині тести й не свідчить про клінічну валідацію. Лікар має оцінити історію, патологічні результати й подальші кроки. Приклад перевіряє рушій та публічну згенеровану сторінку; це не запуск живого Tumor Board і не тест усіх маршрутів Plan Builder. Код, документацію й сторінку перевірено 13 грудня 2026 року. Ця стаття не замінює консультації лікаря."
+translations:
+  es:
+    title: "Un plan diagnóstico antes de confirmar el diagnóstico"
+    summary: "El motor diagnóstico de OpenOnco trata por separado un perfil con mera sospecha de enfermedad. Un ejemplo ficticio produce preguntas de estudio sin opciones terapéuticas."
+    body:
+      - type: p
+        text: "Sospechar un cáncer no es confirmar el diagnóstico. OpenOnco tiene una entrada de modo diagnóstico para un perfil con sospecha de enfermedad, pero sin identificador de enfermedad ni código histológico confirmados. La interfaz de línea de comandos reconoce ese perfil y llama a `generate_diagnostic_brief()` en lugar de la ruta terapéutica. La función diagnóstica rechaza perfiles con diagnóstico ya confirmado. Su `DiagnosticPlan` contiene pasos de estudio y preguntas, no opciones de tratamiento ni regímenes. Es un límite del motor actual; no implica que todas las interfaces funcionen igual."
+      - type: p
+        text: "Ejecutamos directamente en el motor diagnóstico actual el [perfil ficticio con sospecha de linfoma](https://github.com/romeo111/OpenOnco/blob/f8aff6b7bb7909a6c86d7ccf81dc63a9df88a06a/examples/patient_diagnostic_lymphoma_suspect.json) del repositorio. Devolvió modo diagnóstico, vinculó `WORKUP-SUSPECTED-LYMPHOMA` y generó 23 pasos de estudio y 11 preguntas obligatorias, sin opciones de tratamiento. El [ejemplo público generado](https://openonco.info/es/cases/diagnostic-lymphoma-suspect.html) muestra esas cifras y una sección para la discusión multidisciplinar. Describen un solo perfil ficticio, no instrucciones para una persona real."
+      - type: p
+        text: "La [página de funciones](https://openonco.info/es/capabilities.html) explica este límite antes y después de confirmar el diagnóstico. Un borrador de estudio no confirma cáncer, no determina qué pruebas convienen a una persona ni demuestra validación clínica. Un profesional cualificado debe revisar los antecedentes, la anatomía patológica y los siguientes pasos. El ejemplo verifica el motor y una página generada; no es una ejecución en vivo de Tumor Board ni una prueba de todas las rutas de Plan Builder. Código, documentación y página comprobados el 13 de diciembre de 2026. Este artículo no sustituye a un médico."
+  pt:
+    title: "Um plano diagnóstico antes de confirmar o diagnóstico"
+    summary: "O motor diagnóstico do OpenOnco trata separadamente um perfil com mera suspeita de doença. Um exemplo fictício produz perguntas de investigação sem opções de tratamento."
+    body:
+      - type: p
+        text: "Suspeita de cancro não é diagnóstico confirmado. O OpenOnco tem uma entrada de modo diagnóstico para um perfil com suspeita de doença, mas sem identificador de doença ou código histológico confirmados. A interface de linha de comandos reconhece esse perfil e chama `generate_diagnostic_brief()` em vez da via terapêutica. A função diagnóstica rejeita perfis com diagnóstico já confirmado. O seu `DiagnosticPlan` contém etapas de investigação e perguntas, não opções de tratamento nem regimes. É uma fronteira do motor atual; não significa que todas as interfaces funcionem da mesma forma."
+      - type: p
+        text: "Executámos diretamente no motor diagnóstico atual o [perfil fictício com suspeita de linfoma](https://github.com/romeo111/OpenOnco/blob/f8aff6b7bb7909a6c86d7ccf81dc63a9df88a06a/examples/patient_diagnostic_lymphoma_suspect.json) do repositório. Devolveu modo diagnóstico, associou `WORKUP-SUSPECTED-LYMPHOMA` e produziu 23 etapas de investigação e 11 perguntas obrigatórias, sem opções de tratamento. O [exemplo público gerado](https://openonco.info/pt/cases/diagnostic-lymphoma-suspect.html) mostra estes números e uma secção para discussão multidisciplinar. Descrevem um único perfil fictício, não instruções para uma pessoa real."
+      - type: p
+        text: "A [página de funcionalidades](https://openonco.info/pt/capabilities.html) explica a separação antes e depois da confirmação do diagnóstico. Um rascunho de investigação não confirma cancro, não determina os testes adequados a alguém nem demonstra validação clínica. Um profissional qualificado tem de rever a história, a patologia e os passos seguintes. Este exemplo verifica o motor e uma página gerada; não é uma execução ao vivo do Tumor Board nem um teste de todas as vias do Plan Builder. Código, documentação e página verificados em 13 de dezembro de 2026. Este artigo não substitui um médico."
+  de:
+    title: "Ein diagnostischer Plan vor gesicherter Diagnose"
+    summary: "Die Diagnosefunktion von OpenOnco behandelt ein Profil mit bloßem Krankheitsverdacht getrennt von der Therapieplanung. Ein fiktives Beispiel erzeugt Fragen zur Abklärung ohne Behandlungspfade."
+    body:
+      - type: p
+        text: "Ein Krebsverdacht ist keine gesicherte Diagnose. OpenOnco hat einen eigenen Diagnosemodus für Profile mit Krankheitsverdacht, jedoch ohne bestätigte Krankheits-ID oder Histologiecode. Die Kommandozeile erkennt dieses Profil und ruft `generate_diagnostic_brief()` statt des Therapiewegs auf. Die Diagnosefunktion weist Profile mit bereits gesicherter Diagnose zurück. Ihr `DiagnosticPlan` enthält Abklärungsschritte und Fragen, keine Behandlungspfade oder Schemata. Dies ist eine Grenze der aktuellen Engine; es heißt nicht, dass jede OpenOnco-Oberfläche gleich arbeitet."
+      - type: p
+        text: "Wir ließen das [fiktive Profil mit Lymphomverdacht](https://github.com/romeo111/OpenOnco/blob/f8aff6b7bb7909a6c86d7ccf81dc63a9df88a06a/examples/patient_diagnostic_lymphoma_suspect.json) aus dem Repository direkt durch die aktuelle Diagnose-Engine laufen. Sie gab den Diagnosemodus zurück, ordnete `WORKUP-SUSPECTED-LYMPHOMA` zu und erzeugte 23 Abklärungsschritte und 11 verpflichtende Fragen, ohne Behandlungspfade. Das [öffentlich erzeugte Beispiel](https://openonco.info/de/cases/diagnostic-lymphoma-suspect.html) zeigt diese Zahlen und einen Abschnitt zur multidisziplinären Besprechung. Sie betreffen ein fiktives Profil, keine Anleitung für eine reale Person."
+      - type: p
+        text: "Die [Funktionsseite](https://openonco.info/de/capabilities.html) beschreibt die Grenze vor und nach der Diagnosesicherung. Ein Abklärungsentwurf bestätigt keinen Krebs, bestimmt keine geeigneten Untersuchungen für Einzelne und beweist keine klinische Validierung. Fachpersonal muss Vorgeschichte, Pathologie und weitere Schritte prüfen. Das Beispiel belegt die Engine und eine öffentlich erzeugte Seite; es ist weder ein Live-Lauf des Tumor Board noch ein Test aller Plan-Builder-Wege. Code, Dokumentation und Seite am 13. Dezember 2026 geprüft. Dieser Artikel ersetzt keine ärztliche Beratung."
+  fr:
+    title: "Un plan diagnostique avant la confirmation du diagnostic"
+    summary: "Le moteur diagnostique d’OpenOnco traite séparément un profil où la maladie n’est que suspectée. Un exemple fictif produit des questions de bilan sans parcours thérapeutique."
+    body:
+      - type: p
+        text: "Une suspicion de cancer n’est pas un diagnostic confirmé. OpenOnco possède un mode diagnostique distinct pour un profil avec suspicion de maladie, mais sans identifiant de maladie ni code histologique confirmés. L’interface en ligne de commande reconnaît ce profil et appelle `generate_diagnostic_brief()` plutôt que la voie thérapeutique. La fonction diagnostique rejette un profil dont le diagnostic est déjà confirmé. Son `DiagnosticPlan` contient des étapes de bilan et des questions, pas de parcours ni de schéma thérapeutique. Il s’agit d’une limite du moteur actuel, pas d’une promesse concernant toutes les interfaces."
+      - type: p
+        text: "Nous avons soumis directement au moteur diagnostique actuel le [profil fictif de suspicion de lymphome](https://github.com/romeo111/OpenOnco/blob/f8aff6b7bb7909a6c86d7ccf81dc63a9df88a06a/examples/patient_diagnostic_lymphoma_suspect.json) du dépôt. Il a renvoyé le mode diagnostique, associé `WORKUP-SUSPECTED-LYMPHOMA` et produit 23 étapes de bilan et 11 questions obligatoires, sans parcours thérapeutique. L’[exemple public généré](https://openonco.info/fr/cases/diagnostic-lymphoma-suspect.html) montre ces nombres et une section de discussion pluridisciplinaire. Ils concernent un seul profil fictif, pas une liste d’actions pour une personne réelle."
+      - type: p
+        text: "La [page des fonctions](https://openonco.info/fr/capabilities.html) décrit cette séparation avant et après confirmation. Un brouillon de bilan ne confirme aucun cancer, ne détermine pas les examens adaptés à quelqu’un et ne démontre aucune validation clinique. Un professionnel qualifié doit revoir l’histoire, l’anatomopathologie et la suite. L’exemple vérifie le moteur et une page publique générée; ce n’est ni une exécution en direct du Tumor Board ni un test de toutes les voies de Plan Builder. Code, documentation et page vérifiés le 13 décembre 2026. Cet article ne remplace pas un médecin."
+  it:
+    title: "Un piano diagnostico prima della conferma della diagnosi"
+    summary: "Il motore diagnostico di OpenOnco gestisce separatamente un profilo con sola sospetta malattia. Un esempio fittizio produce quesiti di accertamento senza percorsi terapeutici."
+    body:
+      - type: p
+        text: "Il sospetto di cancro non è una diagnosi confermata. OpenOnco dispone di una modalità diagnostica separata per profili con sospetto di malattia ma senza identificativo di malattia o codice istologico confermati. L’interfaccia a riga di comando riconosce il profilo e chiama `generate_diagnostic_brief()` invece della via terapeutica. La funzione diagnostica rifiuta profili con diagnosi già confermata. Il suo `DiagnosticPlan` contiene fasi di accertamento e quesiti, non percorsi o schemi terapeutici. È un limite del motore attuale, non una promessa sul comportamento di tutte le interfacce."
+      - type: p
+        text: "Abbiamo eseguito direttamente nel motore diagnostico attuale il [profilo fittizio con sospetto linfoma](https://github.com/romeo111/OpenOnco/blob/f8aff6b7bb7909a6c86d7ccf81dc63a9df88a06a/examples/patient_diagnostic_lymphoma_suspect.json) del repository. Ha restituito modalità diagnostica, associato `WORKUP-SUSPECTED-LYMPHOMA` e prodotto 23 fasi di accertamento e 11 quesiti obbligatori, senza percorsi terapeutici. L’[esempio pubblico generato](https://openonco.info/it/cases/diagnostic-lymphoma-suspect.html) mostra questi numeri e una sezione per la discussione multidisciplinare. Si riferiscono a un solo profilo fittizio, non a istruzioni per una persona reale."
+      - type: p
+        text: "La [pagina delle funzionalità](https://openonco.info/it/capabilities.html) descrive la separazione prima e dopo la conferma. Una bozza di accertamento non conferma il cancro, non stabilisce quali esami siano adatti a una persona e non dimostra validazione clinica. Un professionista qualificato deve valutare storia, patologia e passi successivi. L’esempio verifica il motore e una pagina pubblica generata; non è un’esecuzione dal vivo di Tumor Board né un test di tutti i percorsi di Plan Builder. Codice, documentazione e pagina verificati il 13 dicembre 2026. Questo articolo non sostituisce un medico."
+  da:
+    title: "En diagnostisk plan før diagnosen er bekræftet"
+    summary: "OpenOncos diagnostiske motor håndterer en profil med kun sygdomsmistanke adskilt fra behandlingsplanlægning. Et opdigtet eksempel viser udredningsspørgsmål uden behandlingsspor."
+    body:
+      - type: p
+        text: "Mistanke om kræft er ikke en bekræftet diagnose. OpenOnco har en særskilt diagnostisk indgang til profiler med sygdomsmistanke, men uden bekræftet sygdoms-id eller histologikode. Kommandolinjen genkender profilen og kalder `generate_diagnostic_brief()` i stedet for behandlingsruten. Den diagnostiske funktion afviser profiler med en allerede bekræftet diagnose. Dens `DiagnosticPlan` indeholder udredningstrin og spørgsmål, ikke behandlingsspor eller regimer. Det er en grænse i den aktuelle motor, ikke en påstand om at alle OpenOnco-grænseflader fungerer ens."
+      - type: p
+        text: "Vi kørte repositoryets [opdigtede profil med mistanke om lymfom](https://github.com/romeo111/OpenOnco/blob/f8aff6b7bb7909a6c86d7ccf81dc63a9df88a06a/examples/patient_diagnostic_lymphoma_suspect.json) direkte gennem den aktuelle diagnostiske motor. Den returnerede diagnostisk tilstand, matchede `WORKUP-SUSPECTED-LYMPHOMA` og gav 23 udredningstrin og 11 obligatoriske spørgsmål uden behandlingsspor. Det [offentligt genererede eksempel](https://openonco.info/da/cases/diagnostic-lymphoma-suspect.html) viser tallene og et afsnit til tværfaglig drøftelse. De gælder én opdigtet profil, ikke en vejledning til en virkelig person."
+      - type: p
+        text: "[Funktionssiden](https://openonco.info/da/capabilities.html) beskriver grænsen før og efter diagnosebekræftelse. Et udredningsudkast bekræfter ikke kræft, afgør ikke hvilke undersøgelser der passer til en bestemt person, og dokumenterer ikke klinisk validering. En kvalificeret kliniker må gennemgå historik, patologi og næste skridt. Eksemplet verificerer motoren og en offentlig genereret side; det er ikke en livekørsel af Tumor Board eller en test af alle Plan Builder-forløb. Kode, dokumentation og side kontrolleret 13. december 2026. Artiklen erstatter ikke en læge."
+  sv:
+    title: "En diagnostisk plan före bekräftad diagnos"
+    summary: "OpenOncos diagnostiska motor hanterar en profil med enbart sjukdomsmisstanke separat från behandlingsplanering. Ett påhittat exempel ger utredningsfrågor utan behandlingsspår."
+    body:
+      - type: p
+        text: "Misstanke om cancer är inte en bekräftad diagnos. OpenOnco har en separat diagnostisk ingång för profiler med sjukdomsmisstanke men utan bekräftat sjukdoms-id eller histologikod. Kommandoraden känner igen profilen och anropar `generate_diagnostic_brief()` i stället för behandlingsvägen. Diagnosfunktionen avvisar profiler med redan bekräftad diagnos. Dess `DiagnosticPlan` innehåller utredningssteg och frågor, inte behandlingsspår eller regimer. Det är en gräns i den nuvarande motorn, inte ett påstående om att alla OpenOnco-gränssnitt fungerar likadant."
+      - type: p
+        text: "Vi körde lagrets [påhittade profil med misstänkt lymfom](https://github.com/romeo111/OpenOnco/blob/f8aff6b7bb7909a6c86d7ccf81dc63a9df88a06a/examples/patient_diagnostic_lymphoma_suspect.json) direkt genom den aktuella diagnostiska motorn. Den gav diagnostiskt läge, matchade `WORKUP-SUSPECTED-LYMPHOMA` och skapade 23 utredningssteg och 11 obligatoriska frågor, utan behandlingsspår. Det [offentligt genererade exemplet](https://openonco.info/sv/cases/diagnostic-lymphoma-suspect.html) visar antalen och en del för multidisciplinär diskussion. De gäller en påhittad profil, inte instruktioner till en verklig person."
+      - type: p
+        text: "[Funktionssidan](https://openonco.info/sv/capabilities.html) beskriver gränsen före och efter diagnosbekräftelse. Ett utredningsutkast bekräftar inte cancer, avgör inte vilka tester som är lämpliga för en person och visar inte klinisk validering. Kvalificerad vårdpersonal måste granska anamnes, patologi och nästa steg. Exemplet verifierar motorn och en offentlig genererad sida; det är inte en livekörning av Tumor Board eller ett test av alla vägar i Plan Builder. Kod, dokumentation och sida kontrollerade 13 december 2026. Artikeln ersätter inte en läkare."
+  nb:
+    title: "En diagnostisk plan før diagnosen er bekreftet"
+    summary: "OpenOncos diagnostiske motor håndterer en profil med bare sykdomsmistanke adskilt fra behandlingsplanlegging. Et oppdiktet eksempel gir utredningsspørsmål uten behandlingsspor."
+    body:
+      - type: p
+        text: "Mistanke om kreft er ikke en bekreftet diagnose. OpenOnco har en egen diagnostisk inngang for profiler med sykdomsmistanke, men uten bekreftet sykdoms-ID eller histologikode. Kommandolinjen gjenkjenner profilen og kaller `generate_diagnostic_brief()` i stedet for behandlingsruten. Diagnostikkfunksjonen avviser profiler med allerede bekreftet diagnose. Dens `DiagnosticPlan` inneholder utredningstrinn og spørsmål, ikke behandlingsspor eller regimer. Det er en grense i den nåværende motoren, ikke en påstand om at alle OpenOnco-grensesnitt fungerer likt."
+      - type: p
+        text: "Vi kjørte lagerets [oppdiktede profil med mistanke om lymfom](https://github.com/romeo111/OpenOnco/blob/f8aff6b7bb7909a6c86d7ccf81dc63a9df88a06a/examples/patient_diagnostic_lymphoma_suspect.json) direkte gjennom den aktuelle diagnostiske motoren. Den returnerte diagnostisk modus, matchet `WORKUP-SUSPECTED-LYMPHOMA` og ga 23 utredningstrinn og 11 obligatoriske spørsmål, uten behandlingsspor. Det [offentlig genererte eksemplet](https://openonco.info/nb/cases/diagnostic-lymphoma-suspect.html) viser tallene og en del for tverrfaglig drøfting. De gjelder én oppdiktet profil, ikke instrukser for en virkelig person."
+      - type: p
+        text: "[Funksjonssiden](https://openonco.info/nb/capabilities.html) beskriver grensen før og etter bekreftet diagnose. Et utredningsutkast bekrefter ikke kreft, avgjør ikke hvilke undersøkelser som passer for enkeltpersoner og dokumenterer ikke klinisk validering. Kvalifisert helsepersonell må vurdere sykehistorie, patologi og videre steg. Eksemplet verifiserer motoren og en offentlig generert side; det er ikke en livekjøring av Tumor Board eller en test av alle Plan Builder-ruter. Kode, dokumentasjon og side kontrollert 13. desember 2026. Artikkelen erstatter ikke en lege."
+  fi:
+    title: "Diagnostinen suunnitelma ennen varmistettua diagnoosia"
+    summary: "OpenOncon diagnostiikkamoottori käsittelee pelkkään sairauden epäilyyn perustuvan profiilin erillään hoitosuunnittelusta. Kuvitteellinen esimerkki tuottaa selvittelykysymyksiä ilman hoitopolkuja."
+    body:
+      - type: p
+        text: "Syöpäepäily ei ole varmistettu diagnoosi. OpenOncolla on erillinen diagnostinen rajapinta profiilille, jossa on sairauden epäily mutta ei vahvistettua sairaustunnistetta tai histologiakoodia. Komentorivi tunnistaa profiilin ja kutsuu `generate_diagnostic_brief()`-toimintoa hoitoreitin sijasta. Diagnostiikkatoiminto hylkää profiilin, jossa diagnoosi on jo vahvistettu. Sen `DiagnosticPlan` sisältää selvittelyvaiheita ja kysymyksiä, ei hoitopolkuja eikä hoito-ohjelmia. Tämä on nykyisen moottorin raja, ei väite että kaikki OpenOncon käyttöliittymät toimisivat samoin."
+      - type: p
+        text: "Ajoimme tietovaraston [kuvitteellisen lymfoomaepäilyprofiilin](https://github.com/romeo111/OpenOnco/blob/f8aff6b7bb7909a6c86d7ccf81dc63a9df88a06a/examples/patient_diagnostic_lymphoma_suspect.json) suoraan nykyisen diagnostiikkamoottorin kautta. Se palautti diagnostisen tilan, yhdisti `WORKUP-SUSPECTED-LYMPHOMA`-selvittelyyn ja tuotti 23 selvittelyvaihetta ja 11 pakollista kysymystä ilman hoitopolkuja. [Julkinen luotu esimerkki](https://openonco.info/fi/cases/diagnostic-lymphoma-suspect.html) näyttää määrät ja moniammatillisen keskustelun osion. Ne koskevat yhtä kuvitteellista profiilia, eivät todellisen henkilön toimintaohjetta."
+      - type: p
+        text: "[Toimintokuvaus](https://openonco.info/fi/capabilities.html) kertoo diagnoosin vahvistamista edeltävästä ja seuraavasta rajasta. Selvittelyluonnos ei vahvista syöpää, määritä yksilölle sopivia tutkimuksia eikä osoita kliinistä validointia. Pätevän ammattilaisen on arvioitava tausta, patologiset löydökset ja jatko. Esimerkki todentaa moottorin ja julkisen luodun sivun; se ei ole Tumor Boardin ajonaikainen suoritus eikä testi kaikista Plan Builderin reiteistä. Koodi, dokumentaatio ja sivu tarkistettu 13. joulukuuta 2026. Tämä artikkeli ei korvaa lääkäriä."
