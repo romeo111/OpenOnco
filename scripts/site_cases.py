@@ -1318,11 +1318,11 @@ CASES: list[CaseEntry] = [
     CaseEntry(
         case_id="coverage-epithelioid-sarcoma-tazemetostat-1l",
         file="patient_coverage_epithelioid_sarcoma_tazemetostat_1l.json",
-        label_ua="Epithelioid sarcoma - tazemetostat 1L",
-        summary_ua="Engine-verified coverage plan for epithelioid sarcoma routing to tazemetostat.",
+        label_ua="Epithelioid sarcoma - no active 1L option",
+        summary_ua="Таземетостат відкликано з ринку у 2026; рушій не обирає лікування і пояснює причину.",
         badge="Treatment Plan", badge_class="bdg-plan", category="solid",
-        label_en="Epithelioid sarcoma - tazemetostat 1L",
-        summary_en="Engine-verified coverage plan for epithelioid sarcoma routing to tazemetostat.",
+        label_en="Epithelioid sarcoma - no active 1L option",
+        summary_en="Tazemetostat was withdrawn from the market in 2026; the engine selects no treatment and states why.",
     ),
     CaseEntry(
         case_id="coverage-gi-net-lanreotide-1l",
@@ -7244,10 +7244,10 @@ CASES: list[CaseEntry] = [
         case_id="bma-bma-smarcb1-epithelioid-sarcoma",
         file="bma_bma_smarcb1_epithelioid_sarcoma.json",
         label_ua="DIS-EPITHELIOID-SARCOMA · BIO-SMARCB1 (ESCAT IA)",
-        summary_ua="Синтетичний профіль: BIO-SMARCB1 (SMARCB1/INI1 biallelic loss-of-function — confirmed by loss ). ESCAT IA. Engine: 1 tracks. Не для клінічних рішень.",
+        summary_ua="Синтетичний профіль: BIO-SMARCB1 (SMARCB1/INI1 biallelic loss-of-function — confirmed by loss ). ESCAT IA. Engine: 0 tracks (tazemetostat withdrawn 2026). Не для клінічних рішень.",
         badge="Molecular example", badge_class="bdg-plan", category="solid",
         label_en="DIS-EPITHELIOID-SARCOMA · BIO-SMARCB1 (ESCAT IA)",
-        summary_en="Synthetic profile: BIO-SMARCB1 (SMARCB1/INI1 biallelic loss-of-function — confirmed by loss ). ESCAT IA. Engine: 1 tracks. Not for clinical decisions.",
+        summary_en="Synthetic profile: BIO-SMARCB1 (SMARCB1/INI1 biallelic loss-of-function — confirmed by loss ). ESCAT IA. Engine: 0 tracks (tazemetostat withdrawn 2026). Not for clinical decisions.",
         quality_tier="molecular", scenario_type="molecular",
     ),
     CaseEntry(

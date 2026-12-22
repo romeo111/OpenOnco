@@ -11443,7 +11443,7 @@ def build_one_case(case: CaseEntry, output_dir: Path,
         )
         applicability_withheld = result.plan is not None and any(
             result.plan.knowledge_base_state.get(key)
-            for key in ('histology_selection_withheld', 'profile_selection_withheld')
+            for key in ('histology_selection_withheld', 'profile_selection_withheld', 'planning_selection_withheld')
         )
         if result.plan is None or (not result.plan.tracks and not applicability_withheld):
             raise RuntimeError(f"Example {case.case_id} generated no treatment plan")

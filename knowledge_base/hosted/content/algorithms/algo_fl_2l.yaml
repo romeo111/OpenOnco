@@ -2,18 +2,16 @@ id: ALGO-FL-2L
 applicable_to_disease: DIS-FL
 applicable_to_line_of_therapy: 2
 purpose: >
-  Select 2L and 3L+ relapsed/refractory FL Indication. Three routing tiers:
+  Select 2L and 3L+ relapsed/refractory FL Indication. Two routing tiers:
   (1) First relapse (prior_lines ≤1): rituximab-refractoriness gate → OBG+Benda
-  (GADOLIN, standard) or R² (AUGMENT, aggressive/chemo-free); (2) EZH2-mutated
-  (Y641) at ≥2 prior lines → tazemetostat preferred; (3) ≥2 prior lines
-  non-EZH2: CAR-T-eligible → axi-cel, else mosunetuzumab bispecific.
+  (GADOLIN, standard) or R² (AUGMENT, aggressive/chemo-free); (2) ≥2 prior
+  lines: CAR-T-eligible → axi-cel, else mosunetuzumab bispecific.
 
 output_indications:
 - IND-FL-2L-OBG-BENDA
 - IND-FL-2L-R2
 - IND-FL-3L-AXICEL-CART
 - IND-FL-3L-MOSUNETUZUMAB
-- IND-FL-3L-TAZEMETOSTAT
 default_indication: IND-FL-2L-OBG-BENDA
 alternative_indication: IND-FL-2L-R2
 
@@ -27,10 +25,10 @@ decision_tree:
   if_true:
     next_step: "2l"
   if_false:
-    next_step: 1
+    next_step: 2
   notes: >
     Gate on line of therapy: prior_lines ≤1 (first relapse after 1L) → 2L
-    routing (step 01). prior_lines ≥2 → existing 3L+ routing (step 1 EZH2 gate).
+    routing (step 01). prior_lines ≥2 → 3L+ routing (step 2).
     This step ensures OBG+Benda and R² are only offered at the correct 2L context.
 
 - step: "2l"
@@ -54,34 +52,6 @@ decision_tree:
     (IND-FL-2L-R2). Free-text condition — no structured RF for
     rituximab-refractoriness at 2L currently modeled; flag for RF authoring.
 
-- step: 1
-  evaluate:
-    any_of:
-    - red_flag: RF-FL-EZH2-Y641-ACTIONABLE
-  if_true:
-    next_step: 11
-  if_false:
-    next_step: 2
-  notes: >
-    Wired via RF-FL-EZH2-Y641-ACTIONABLE (CSD-9A): biomarker-gated branch fires
-    on EZH2 hotspot mutation; sequential step 11 then checks ≥2 prior lines
-    requirement before routing to tazemetostat.
-
-- step: 11
-  evaluate:
-    any_of:
-    - finding: "prior_lines"
-      threshold: 2
-      comparator: ">="
-  if_true:
-    result: IND-FL-3L-TAZEMETOSTAT
-  if_false:
-    next_step: 2
-  notes: >
-    Sequential gate after EZH2 RF (step 1): tazemetostat is FDA-approved only
-    for ≥2 prior systemic lines (Morschhauser 2020). EZH2-mut at <2 lines falls
-    through to CAR-T / mosunetuzumab routing.
-
 - step: 2
   evaluate:
     all_of:
@@ -104,7 +74,7 @@ decision_tree:
     Partially wired — fitness/eligibility gates wired via CSD-7A pan-disease RFs.
     Mechanical rewire of the original free-text gate (≥2 prior systemic lines)
     into a finding: prior_lines (threshold 2, >=) clause, matching the same
-    key/threshold/comparator already used in step 11 of this file. Remaining
+    key/threshold/comparator already used in step 0 of this file. Remaining
     condition(s) (Age 18-75, CD19+ disease confirmed) kept as MDT-evaluated
     text — no proven finding key exists for CD19 status inside decision-tree
     or RedFlag-trigger logic anywhere in the KB. Original clinical criteria
@@ -127,13 +97,14 @@ decision_tree:
     result: IND-FL-3L-MOSUNETUZUMAB
   notes: >
     Degenerate step — both branches route to mosunetuzumab (3L default).
-    Conditions are informational only: patients who failed EZH2-tazemetostat
-    route or are CAR-T-ineligible are correctly captured here. No RF can
+    Conditions are informational only: CAR-T-ineligible patients are captured
+    here. No RF can
     change outcome at this step; the step functions as a pass-through to the
     default Indication. Remove when a fourth track (e.g. loncastuximab,
     glofitamab) creates a meaningful bifurcation.
 
 sources:
+- SRC-FDA-TAZVERIK-WITHDRAWAL-2026
 - SRC-GADOLIN-SEHN-2016
 - SRC-AUGMENT-LEONARD-2019
 - SRC-NCCN-BCELL-2025
@@ -141,11 +112,11 @@ sources:
 
 last_reviewed: "2026-05-09"
 notes: >
+  EZH2/tazemetostat branch (steps 1 and 11) removed 2026-12-22: Tazemetostat was withdrawn from the market in all indications in March 2026 because of haematologic second primary malignancies in SYMPHONY-1; no substitute has been encoded.
   2L wiring added 2026-05-09: IND-FL-2L-OBG-BENDA (GADOLIN, standard) and
   IND-FL-2L-R2 (AUGMENT, aggressive/chemo-free) now modeled as dedicated 2L
   Indications. Algo routes prior_lines ≤1 → step 01 (rituximab-refractoriness
-  gate); prior_lines ≥2 → existing 3L+ EZH2/CAR-T/mosunetuzumab path (steps
-  1-3). Remaining OOS gaps: (1) histologic transformation detection at relapse
+  gate); prior_lines ≥2 → 3L+ CAR-T/mosunetuzumab path (steps 2-3). Remaining OOS gaps: (1) histologic transformation detection at relapse
   (RF-FL-TRANSFORMATION-SUSPECT) routes to DLBCL algos — resolved upstream.
   (2) Loncastuximab tesirine, glofitamab not modeled. (3) Bridging + lymphodepletion
   for axi-cel in Regimen/SUP layer. (4) Structured RF for rituximab-refractoriness
