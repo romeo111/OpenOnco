@@ -94,15 +94,18 @@ def test_state_mismatch_returns_none_when_only_mismatched_available():
     assert algo is None
 
 
-def test_no_state_falls_back_to_load_order_for_legacy_patients():
-    """Legacy patient profile (no disease_state) + only state-specific
-    algorithms → fall back to load-order pick rather than returning None.
-    This preserves backward compat for example files predating disease_state.
-    The caller emits a warning so the gap is visible."""
+def test_no_state_with_several_state_specific_algorithms_is_not_guessed():
+    """Several state-specific algorithms and no disease_state → None. Picking
+    one by load order routed metastatic CRC patients to adjuvant therapy."""
     entities = _build_entities()
-    algo = _find_algorithm("DIS-PROSTATE", 1, entities)
-    assert algo is not None
-    assert algo["id"] in {"ALGO-PROSTATE-MHSPC-1L", "ALGO-PROSTATE-MCRPC-1L"}
+    assert _find_algorithm("DIS-PROSTATE", 1, entities) is None
+
+
+def test_no_state_with_single_state_specific_algorithm_uses_it():
+    entities = {
+        "ALGO-CRC-2L": _algo_entity("ALGO-CRC-2L", "DIS-CRC", 2, "metastatic"),
+    }
+    assert _find_algorithm("DIS-CRC", 2, entities)["id"] == "ALGO-CRC-2L"
 
 
 def test_disease_id_mismatch_returns_none():

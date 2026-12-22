@@ -376,6 +376,7 @@ def _build_questionnaire_yaml(
     ]
     if icd_o3:
         out.append("  disease:")
+        out.append(f'    id: {disease_id}')
         out.append(f'    icd_o_3_morphology: "{icd_o3}"')
     else:
         out.append("  disease:")

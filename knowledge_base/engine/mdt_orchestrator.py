@@ -27,6 +27,7 @@ from typing import TYPE_CHECKING, Any, Iterable, Literal, Optional
 from knowledge_base.validation.loader import load_content
 
 from .plan import PlanResult
+from .redflag_eval import ecog_performance_status
 from .provenance import (
     DecisionProvenanceGraph,
     ProvenanceEvent,
@@ -884,10 +885,7 @@ def _apply_role_rules(
         )
 
     # R8 — palliative care for poor performance status / decompensation
-    try:
-        ecog = int(findings.get("ecog") or 0)
-    except (TypeError, ValueError):
-        ecog = 0
+    ecog = ecog_performance_status(findings)
     if ecog >= 3 or _truthy(findings, "decompensated_cirrhosis"):
         add(
             "palliative_care",
@@ -1593,10 +1591,7 @@ def _apply_diagnostic_role_rules(
         )
 
     # D6 — poor performance / decompensation → palliative for early goals-of-care
-    try:
-        ecog = int(findings.get("ecog") or 0)
-    except (TypeError, ValueError):
-        ecog = 0
+    ecog = ecog_performance_status(findings)
     presentation = (suspicion.presentation or "").lower()
     if ecog >= 3 or "decompens" in presentation:
         add(

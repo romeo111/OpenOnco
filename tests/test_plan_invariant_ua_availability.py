@@ -17,6 +17,7 @@ this test is what should fail first.
 from __future__ import annotations
 
 import copy
+import copy
 import json
 from pathlib import Path
 
@@ -43,7 +44,9 @@ def force_drugs_unregistered(monkeypatch):
     real_load = kb_loader.load_content
 
     def patched_load(root):
-        result = real_load(root)
+        # load_content is cached: editing its result in place leaks the
+        # override into every later test in the same process.
+        result = copy.deepcopy(real_load(root))
         for eid, info in result.entities_by_id.items():
             if info["type"] != "drugs":
                 continue
