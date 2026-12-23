@@ -130,8 +130,6 @@ FINDING_ALIASES: dict[str, tuple[str, ...]] = {
     "peripheral_neuropathy_grade": ("severe_neuropathy_grade",),
     "ldh_ratio_to_uln": ("ldh_ulnratio",),
     "ldh_ulnratio": ("ldh_ratio_to_uln",),
-    "bilirubin_uln_x": ("bilirubin_ratio_to_uln",),
-    "bilirubin_ratio_to_uln": ("bilirubin_uln_x",),
     "hcv_status": ("hcv_rna", "anti_hcv", "BIO-HCV-RNA", "BIO-HCV-STATUS"),
     "hcv_rna": ("hcv_status", "anti_hcv", "BIO-HCV-RNA"),
     "anti_hcv": ("hcv_status", "hcv_rna", "BIO-HCV-STATUS"),
@@ -144,7 +142,78 @@ FINDING_ALIASES: dict[str, tuple[str, ...]] = {
     "bilirubin_uln_x": ("bilirubin_ratio_to_uln", "total_bilirubin_ulnratio"),
     "bilirubin_ratio_to_uln": ("bilirubin_uln_x", "total_bilirubin_ulnratio"),
     "total_bilirubin_ulnratio": ("bilirubin_uln_x", "bilirubin_ratio_to_uln"),
+    "egfr_mutation": ("BIO-EGFR-MUTATION",),
 }
+
+
+# Intake forms can be more specific than the RedFlag vocabulary. Each entry
+# maps finding -> {canonical intake value: value the triggers are written for}.
+# Only add pairs that are definitionally the same fact (a controlled HIV
+# infection is still HIV-positive); anything needing clinical judgement
+# belongs in the RedFlag YAML instead.
+_HIV_VALUES = {"positivecontrolled": "positive", "positiveuncontrolled": "positive"}
+VALUE_ALIASES: dict[str, dict[str, str]] = {
+    "hiv_status": _HIV_VALUES,
+    "hiv_serology": _HIV_VALUES,
+    "BIO-HIV": _HIV_VALUES,
+    "BIO-HIV-STATUS": _HIV_VALUES,
+    "BIO-EGFR-MUTATION": {
+        "exon19deletion": "positive",
+        "exon20insertion": "positive",
+    },
+}
+
+# Separators between two digits are kept: "1-2" is not "12". A trailing sign
+# ("ER-") is kept too, because it carries meaning.
+_VALUE_SEPARATORS = re.compile(r"(?<=[^\W\d_])[\s_-]+(?=[^\W_])|(?<=\d)[\s_-]+(?=[^\W\d_])")
+
+
+def _canonical_value(value: str) -> str:
+    return _VALUE_SEPARATORS.sub("", value.strip().casefold())
+
+
+def _value_matches(key: str, actual: Any, expected: Any) -> bool:
+    """Equality that ignores case and separator spelling of string values."""
+    if actual == expected:
+        return True
+    if not isinstance(actual, str) or not isinstance(expected, str):
+        return False
+    actual_c, expected_c = _canonical_value(actual), _canonical_value(expected)
+    return actual_c == expected_c or (
+        VALUE_ALIASES.get(key, {}).get(actual_c) == expected_c
+    )
+
+
+def _as_number(value: Any) -> Any:
+    """Turn a plain numeric string ("3", "4.0") into a number; else unchanged."""
+    if isinstance(value, str) and re.fullmatch(r"\s*[+-]?\d+(\.\d+)?\s*", value):
+        return float(value)
+    return value
+
+
+_ECOG_TEXT = re.compile(
+    r"\s*(?:ecog\s*(?:ps)?\s*[:=]?\s*)?([0-5])(?:\.0+)?\s*", re.IGNORECASE
+)
+
+
+def ecog_performance_status(*sections: Any) -> int:
+    """Highest ECOG PS recorded under any known name in the given dicts.
+
+    Returns 0 when nothing readable is recorded. Sections may disagree; the
+    highest value wins so a safety gate is never bypassed by the lower one.
+    """
+    best = 0
+    for section in sections:
+        if not isinstance(section, dict):
+            continue
+        for key in ("ecog", *FINDING_ALIASES["ecog"]):
+            value = section.get(key)
+            if value is None or isinstance(value, bool):
+                continue
+            match = _ECOG_TEXT.fullmatch(str(value))
+            if match:
+                best = max(best, int(match.group(1)))
+    return best
 
 
 def _resolve_finding(findings: dict[str, Any], key: str) -> Any:
@@ -212,12 +281,12 @@ def _eval_clause(clause: dict, findings: dict[str, Any]) -> bool:
         if fn is None:
             raise ValueError(f"Unknown comparator: {comparator}")
         try:
-            return bool(fn(actual, clause["threshold"]))
+            return bool(fn(_as_number(actual), clause["threshold"]))
         except TypeError:
             return False
 
     if "value" in clause:
-        return actual == clause["value"]
+        return _value_matches(finding_key, actual, clause["value"])
 
     # Named condition with no threshold / value — truthy lookup.
     # If the key didn't resolve to a finding and the text reads as English
@@ -321,5 +390,6 @@ __all__ = [
     "resolve_redflag_conflict",
     "is_redflag_applicable",
     "FINDING_ALIASES",
+    "ecog_performance_status",
     "_resolve_finding",
 ]

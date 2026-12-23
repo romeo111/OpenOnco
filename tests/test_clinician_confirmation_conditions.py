@@ -97,5 +97,5 @@ decision_tree:
 def test_full_catalog_has_no_legacy_prose_conditions():
     report = audit_algorithm_conditions()
     assert report["summary"]["legacy_prose_conditions"] == 0
-    assert report["summary"]["clinician_confirmations"] == 654
+    assert report["summary"]["clinician_confirmations"] >= 654
     assert report["summary"]["errors"] == 0

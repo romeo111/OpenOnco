@@ -60,11 +60,15 @@ decision_tree:
   - step: 3
     evaluate:
       all_of:
-        - condition: "ALK-positive ALCL"
-        - clinician_confirmation:
-            id: CC-ALGO-ALCL-2L-EC1595E3ABFA
-            label: "Brentuximab vedotin previously administered"
-            legacy_condition: "Brentuximab vedotin previously administered"
+        - any_of:
+            - {finding: "alk_status", value: "positive"}
+            - condition: "ALK-positive ALCL"
+        - any_of:
+            - {finding: "prior_brentuximab_received", value: true}
+            - clinician_confirmation:
+                id: CC-ALGO-ALCL-2L-EC1595E3ABFA
+                label: "Brentuximab vedotin previously administered"
+                legacy_condition: "Brentuximab vedotin previously administered"
     if_true:
       result: IND-ALCL-2L-CRIZOTINIB-ALKPOS
     if_false:

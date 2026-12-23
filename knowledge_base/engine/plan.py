@@ -58,7 +58,7 @@ from .access_matrix import build_access_matrix
 from .algorithm_eval import walk_algorithm
 from .experimental_options import SearchFn, enumerate_experimental_options
 from .actionability_types import ActionabilityLayer
-from .redflag_eval import evaluate_redflag_trigger
+from .redflag_eval import ecog_performance_status, evaluate_redflag_trigger
 
 
 # Track labels — ordered, default labels for the well-known plan_track values.
@@ -153,19 +153,48 @@ class PlanResult:
 # ── KB lookup helpers ─────────────────────────────────────────────────────────
 
 
-def _find_disease_id(patient: dict, entities_by_id: dict) -> Optional[str]:
+def _disease_candidates(patient: dict, entities_by_id: dict) -> list[str]:
+    """Diseases compatible with the profile's identifiers.
+
+    ICD-O-3 morphology is shared between primaries (8140/3 is colorectal,
+    gastric, prostate, ...). Topography, when given, narrows the match.
+    More than one result means the profile does not identify a disease.
+    """
     dinfo = patient.get("disease") or {}
-    if "id" in dinfo:
-        return dinfo["id"]
+    if dinfo.get("id"):
+        return [dinfo["id"]]
     icd = dinfo.get("icd_o_3_morphology")
-    if icd:
-        for eid, info in entities_by_id.items():
-            if info["type"] != "diseases":
-                continue
-            codes = info["data"].get("codes") or {}
-            if codes.get("icd_o_3_morphology") == icd:
-                return eid
-    return None
+    if not icd:
+        return []
+    matches = {
+        eid: (info["data"].get("codes") or {})
+        for eid, info in entities_by_id.items()
+        if info["type"] == "diseases"
+        and (info["data"].get("codes") or {}).get("icd_o_3_morphology") == icd
+    }
+    site = dinfo.get("icd_o_3_topography")
+    sites = [site] if isinstance(site, str) else (site or [])
+    sites = [s.strip().upper() for s in sites if isinstance(s, str) and s.strip()]
+    if len(matches) > 1 and sites:
+        def covers(authored: str, given: str) -> bool:
+            return given == authored or given.startswith(authored + ".")
+
+        matches = {
+            eid: codes
+            for eid, codes in matches.items()
+            if any(
+                covers(str(a).upper(), g)
+                for a in codes.get("icd_o_3_topography") or []
+                for g in sites
+            )
+        }
+    return list(matches)
+
+
+def _find_disease_id(patient: dict, entities_by_id: dict) -> Optional[str]:
+    """The profile's disease, or None when it is absent or ambiguous."""
+    candidates = _disease_candidates(patient, entities_by_id)
+    return candidates[0] if len(candidates) == 1 else None
 
 
 def _find_algorithm(
@@ -184,7 +213,7 @@ def _find_algorithm(
     """
     state_matched: list[dict] = []
     state_agnostic: list[dict] = []
-    state_specific_any: list[dict] = []  # legacy fallback only
+    state_specific_any: list[dict] = []
     patient_state = (disease_state or "").strip().lower() or None
     for info in entities_by_id.values():
         if info["type"] != "algorithms":
@@ -207,12 +236,23 @@ def _find_algorithm(
         return state_matched[0]
     if state_agnostic:
         return state_agnostic[0]
-    # Legacy patient profile (no disease_state) and only state-specific
-    # algorithms exist → load-order fallback to avoid breaking older cases.
-    # The caller emits a warning so the gap is visible.
-    if patient_state is None and state_specific_any:
+    # No disease_state given: a single state-specific algorithm is still an
+    # unambiguous match (the caller warns). With several, picking one would
+    # decide the disease state for the clinician, so none is returned.
+    if patient_state is None and len(state_specific_any) == 1:
         return state_specific_any[0]
     return None
+
+
+def _authored_disease_states(disease_id: str, line: int, entities: dict) -> list[str]:
+    return sorted(
+        str(info["data"]["applicable_to_disease_state"])
+        for info in entities.values()
+        if info["type"] == "algorithms"
+        and info["data"].get("applicable_to_disease") == disease_id
+        and info["data"].get("applicable_to_line_of_therapy") == line
+        and info["data"].get("applicable_to_disease_state") is not None
+    )
 
 
 def _collect_redflags(entities_by_id: dict) -> dict[str, dict]:
@@ -917,6 +957,15 @@ def generate_plan(
 
     entities = load.entities_by_id
     disease_id = _find_disease_id(patient, entities)
+    if disease_id is None and (patient.get("disease") or {}).get("icd_o_3_morphology"):
+        candidates = _disease_candidates(patient, entities)
+        if len(candidates) > 1:
+            result.warnings.append(
+                "patient.disease is ambiguous: ICD-O-3 morphology "
+                f"{patient['disease']['icd_o_3_morphology']} matches "
+                f"{', '.join(sorted(candidates))}. Set disease.id; no plan generated."
+            )
+            return result
     if disease_id is None:
         # §20 prevention path (RATIFIED 2026-05-18) — patient has no confirmed
         # Disease, but may carry ≥1 fired prevention-eligible RedFlag. Try
@@ -936,7 +985,8 @@ def generate_plan(
         return result
     result.disease_id = disease_id
 
-    line = int(patient.get("line_of_therapy", 1))
+    line_value = patient.get("line_of_therapy")
+    line = 1 if line_value is None else int(line_value)
     patient_disease_state = patient.get("disease_state") or (
         (patient.get("disease") or {}).get("state")
         if isinstance(patient.get("disease"), dict)
@@ -944,6 +994,13 @@ def generate_plan(
     )
     algo = _find_algorithm(disease_id, line, entities, disease_state=patient_disease_state)
     if algo is None:
+        states = _authored_disease_states(disease_id, line, entities)
+        if not patient_disease_state and states:
+            result.warnings.append(
+                f"patient.disease_state is required for {disease_id} line {line}: "
+                f"set one of {', '.join(states)}. No plan generated."
+            )
+            return result
         state_suffix = f", disease_state={patient_disease_state}" if patient_disease_state else ""
         result.warnings.append(
             f"No Algorithm found for disease={disease_id}, line_of_therapy={line}{state_suffix}"
@@ -954,8 +1011,8 @@ def generate_plan(
         and algo.get("applicable_to_disease_state") is not None
     ):
         result.warnings.append(
-            f"patient.disease_state is missing — fell back to {algo['id']} by load-order; "
-            f"set disease_state explicitly to disambiguate (e.g. 'mHSPC' vs 'mCRPC')"
+            f"patient.disease_state is missing — used {algo['id']}, the only "
+            f"algorithm for this line; it applies to disease_state={algo['applicable_to_disease_state']}"
         )
     result.algorithm_id = algo["id"]
 
@@ -965,10 +1022,9 @@ def generate_plan(
     # Hard gate: ECOG PS ≥ 4 — active treatment is clinically inappropriate.
     # Standard and aggressive tracks are suppressed; palliative/surveillance/trial
     # tracks pass through unchanged.
-    try:
-        _ecog_ps = int(findings.get("ecog") or 0)
-    except (TypeError, ValueError):
-        _ecog_ps = 0
+    _ecog_ps = ecog_performance_status(
+        patient.get("findings"), patient.get("demographics"), patient.get("biomarkers")
+    )
 
     redflag_lookup = _collect_redflags(entities)
     selected, trace = walk_algorithm(algo, findings, redflag_lookup)

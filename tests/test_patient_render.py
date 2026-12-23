@@ -89,14 +89,18 @@ def test_original_publication_titles_do_not_disable_plain_language_checks():
     assert 'Original publication title' not in _visible_patient_explanations(html)
 
 
-def _build_synthetic_braf_v600e_mcrc_plan():
-    """Synthetic 1L mCRC + BRAF V600E patient through the full pipeline.
+def _build_synthetic_braf_v600e_mcrc_plan(disease_state="metastatic"):
+    """Synthetic 1L CRC + BRAF V600E patient through the full pipeline.
+
+    The adjuvant algorithm has no matching branch for this profile, so
+    `disease_state="adjuvant"` yields a provisional (null-result) default.
 
     Returns the PlanResult — every Section F / Section B test renders
     from this single fixture so failures cluster around one render."""
     patient = {
         "patient_id": "TEST-PATIENT-RENDER",
         "disease": {"id": "DIS-CRC"},
+        "disease_state": disease_state,
         "line_of_therapy": 1,
         "biomarkers": {"BRAF": "V600E"},
         "demographics": {"age": 58, "ecog": 1},
@@ -564,6 +568,7 @@ def test_ecog4_suppresses_active_tracks():
     patient = {
         "patient_id": "TEST-ECOG4-GATE",
         "disease": {"id": "DIS-CRC"},
+        "disease_state": "metastatic",
         "line_of_therapy": 1,
         "demographics": {"age": 72, "ecog": 4},
     }
@@ -587,6 +592,7 @@ def test_ecog3_allows_active_tracks():
     patient = {
         "patient_id": "TEST-ECOG3-GATE",
         "disease": {"id": "DIS-CRC"},
+        "disease_state": "metastatic",
         "line_of_therapy": 1,
         "demographics": {"age": 68, "ecog": 3},
     }
@@ -605,6 +611,7 @@ def test_ecog4_gate_absent_ecog_defaults_to_no_suppression():
     patient = {
         "patient_id": "TEST-ECOG-ABSENT",
         "disease": {"id": "DIS-CRC"},
+        "disease_state": "metastatic",
         "line_of_therapy": 1,
         "demographics": {"age": 55},
     }
@@ -777,7 +784,7 @@ def test_patient_html_single_track_plan_no_a_b_prefix(target_lang, is_default):
 
 @pytest.mark.parametrize('target_lang', ['uk', 'en'])
 def test_patient_provisional_default_labels_do_not_claim_standard_treatment(target_lang):
-    result = _build_synthetic_braf_v600e_mcrc_plan()
+    result = _build_synthetic_braf_v600e_mcrc_plan("adjuvant")
     assert result.plan is not None and len(result.plan.tracks) > 1
     assert result.trace[-1]['branch']['result'] is None
     assert result.plan.tracks[0].is_default
@@ -874,7 +881,7 @@ def test_patient_html_has_why_section():
 
 def test_braf_report_context_does_not_invent_a_track_selection():
     from knowledge_base.engine._patient_rationale import build_plan_findings_context, build_track_rationale
-    result = _build_synthetic_braf_v600e_mcrc_plan()
+    result = _build_synthetic_braf_v600e_mcrc_plan("adjuvant")
     assert result.plan and result.plan.variant_actionability
     assert "BRAF" in " ".join(build_plan_findings_context(result))
     # This incomplete profile takes a null-result branch and yields a

@@ -25,21 +25,11 @@ from typing import Any, Optional
 
 from knowledge_base.validation.loader import load_content
 from .algorithm_eval import walk_algorithm
+from .plan import _find_algorithm, _flatten_findings
 from .redflag_eval import evaluate_redflag_trigger
 
 
-# ── Profile flattening (mirrors engine/plan.py) ──────────────────────────
-
-
-def _flatten_findings(profile: dict) -> dict[str, Any]:
-    flat: dict[str, Any] = {}
-    for k, v in (profile.get("findings") or {}).items():
-        flat[k] = v
-    for k, v in (profile.get("biomarkers") or {}).items():
-        flat.setdefault(k, v)
-    for k, v in (profile.get("demographics") or {}).items():
-        flat.setdefault(k, v)
-    return flat
+# ── Profile access ────────────────────────────────────────────────────────
 
 
 def _get_path(profile: dict, dotted: str) -> Any:
@@ -169,15 +159,10 @@ def evaluate_partial(
          or questionnaire.get("line_of_therapy")
          or 1)
     )
-    algo = None
-    for eid, info in entities.items():
-        if info["type"] != "algorithms":
-            continue
-        d = info["data"]
-        if (d.get("applicable_to_disease") == disease_id
-                and d.get("applicable_to_line_of_therapy") == line):
-            algo = d
-            break
+    disease_state = profile.get("disease_state") or (
+        profile.get("disease") or {}
+    ).get("state")
+    algo = _find_algorithm(disease_id, line, entities, disease_state=disease_state)
     if algo is not None:
         try:
             selected, trace = walk_algorithm(algo, findings, redflag_lookup)

@@ -33,6 +33,7 @@ def test_braf_v600e_mcrc_actionability_lookup():
     patient = {
         "patient_id": "TEST-CRC-BRAF-001",
         "disease": {"id": "DIS-CRC"},
+        "disease_state": "metastatic",
         "line_of_therapy": 1,
         "biomarkers": {"BRAF": "V600E"},
     }

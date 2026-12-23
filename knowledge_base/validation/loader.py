@@ -799,6 +799,7 @@ def _load_content_impl(
     _check_source_precedence_policy(result)
     _check_algorithm_regimen_routing_contracts(result)
     _check_algorithm_decision_tree_integrity(result)
+    _check_clause_vocabulary(result)
 
     return result
 
@@ -978,6 +979,86 @@ def _check_algorithm_regimen_routing_contracts(result: LoadResult) -> None:
                 f"and plan_track={plan_track!r}. Use an explicit non-regimen "
                 f"plan_track ({sorted(_NON_REGIMEN_PLAN_TRACKS)}) or author "
                 "a Regimen before routing.",
+            ))
+
+
+_CLAUSE_GROUPS = {"all_of", "any_of", "none_of"}
+_STEP_CLAUSE_GROUPS = _CLAUSE_GROUPS | {"red_flags_all_of", "red_flags_any_of"}
+_CLAUSE_KEYS = {
+    "finding", "condition", "threshold", "comparator", "value",
+    "clinician_confirmation",
+}
+_CLAUSE_ANNOTATIONS = {"type", "note", "notes", "description", "units"}
+
+# Clauses the evaluator already ignored when this check was introduced. Each
+# needs a clinical authoring decision, so it is reported as a warning instead
+# of blocking the KB. Do not add entries: fix the clause.
+_UNEVALUABLE_CLAUSE_DEBT = {
+    "ALGO-HCL-2L",
+    "ALGO-HCV-MZL-2L",
+    "ALGO-IFS-1L",
+    "ALGO-IMT-1L",
+    "RF-BREAST-EARLY-STAGE",
+    "RF-DLBCL-CART-INELIGIBLE-POST-2L",
+    "RF-DLBCL-CD20-POS-EPCORITAMAB-CANDIDATE",
+    "RF-DLBCL-CD20-POS-GLOFITAMAB-CANDIDATE",
+    "RF-ET-HU-RESISTANT-INTOLERANT",
+}
+
+
+def _unsupported_clause_keys(node, *, allow_red_flag: bool):
+    """Yield (clause, keys) for keys the clause evaluator silently ignores."""
+    if isinstance(node, list):
+        for item in node:
+            yield from _unsupported_clause_keys(item, allow_red_flag=allow_red_flag)
+        return
+    if not isinstance(node, dict):
+        return
+    groups = (_STEP_CLAUSE_GROUPS if allow_red_flag else _CLAUSE_GROUPS) & set(node)
+    if groups:
+        allowed = groups | _CLAUSE_ANNOTATIONS
+        for key in groups & _CLAUSE_GROUPS:
+            yield from _unsupported_clause_keys(node[key], allow_red_flag=allow_red_flag)
+    else:
+        allowed = _CLAUSE_KEYS | _CLAUSE_ANNOTATIONS
+        if allow_red_flag:
+            allowed = allowed | {"red_flag"}
+    unknown = sorted(set(node) - allowed)
+    if unknown:
+        yield node, unknown
+
+
+def _check_clause_vocabulary(result: LoadResult) -> None:
+    """Reject trigger / decision-tree keys that the engine would ignore.
+
+    An ignored key does not fail at runtime: `operator: ">="` with `value: 75`
+    quietly becomes "exactly 75", and `biomarker: X` is always False.
+    """
+    for eid, info in result.entities_by_id.items():
+        if info["type"] == "redflags":
+            found = _unsupported_clause_keys(
+                info["data"].get("trigger"), allow_red_flag=False
+            )
+        elif info["type"] == "algorithms":
+            found = _unsupported_clause_keys(
+                [
+                    s.get("evaluate")
+                    for s in info["data"].get("decision_tree") or []
+                    if isinstance(s, dict)
+                ],
+                allow_red_flag=True,
+            )
+        else:
+            continue
+        target = (
+            result.contract_warnings
+            if eid in _UNEVALUABLE_CLAUSE_DEBT
+            else result.contract_errors
+        )
+        for clause, keys in found:
+            target.append((
+                info["path"],
+                f"{eid}: clause {clause} has key(s) {keys} the rule engine ignores",
             ))
 
 

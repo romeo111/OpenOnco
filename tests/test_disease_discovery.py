@@ -33,4 +33,4 @@ def test_disease_page_links_to_public_yaml_provenance():
     entity = KbEntity("diseases", "Disease", "DIS-EXAMPLE", "Example", {"id": "DIS-EXAMPLE"}, Path("example.yaml"), "knowledge_base/hosted/content/diseases/example.yaml")
     page = render_entity_page(entity, {entity.id: entity}, {})
     assert 'href="https://github.com/romeo111/OpenOnco/blob/master/knowledge_base/hosted/content/diseases/example.yaml"' in page
-    assert "two-reviewer sign-off" in page
+    assert "Engineering checks are not clinical validation or treatment approval." in page

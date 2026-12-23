@@ -52,15 +52,23 @@ decision_tree:
   - step: 2
     evaluate:
       all_of:
-        - condition: "HDAC-inhibitor-naive"
-        - clinician_confirmation:
-            id: CC-ALGO-AITL-2L-546D34C50A2E
-            label: "Romidepsin accessible (named-patient or trial)"
-            legacy_condition: "Romidepsin accessible (named-patient or trial)"
-        - clinician_confirmation:
-            id: CC-ALGO-AITL-2L-C628A82D26BB
-            label: "No baseline cardiac arrhythmia / QTc prolongation precluding HDACi"
-            legacy_condition: "No baseline cardiac arrhythmia / QTc prolongation precluding HDACi"
+        - any_of:
+            - {finding: "prior_hdaci_exposure", value: false}
+            - condition: "HDAC-inhibitor-naive"
+        - any_of:
+            - {finding: "romidepsin_accessible", value: true}
+            - clinician_confirmation:
+                id: CC-ALGO-AITL-2L-546D34C50A2E
+                label: "Romidepsin accessible (named-patient or trial)"
+                legacy_condition: "Romidepsin accessible (named-patient or trial)"
+        - any_of:
+            - all_of:
+                - {finding: "qtc_ms", threshold: 480, comparator: "<"}
+                - {finding: "baseline_cardiac_arrhythmia", value: false}
+            - clinician_confirmation:
+                id: CC-ALGO-AITL-2L-C628A82D26BB
+                label: "No baseline cardiac arrhythmia / QTc prolongation precluding HDACi"
+                legacy_condition: "No baseline cardiac arrhythmia / QTc prolongation precluding HDACi"
     if_true:
       result: IND-AITL-2L-ROMIDEPSIN
     if_false:

@@ -50,6 +50,7 @@ def test_patient_mode_smoke_braf_v600e_mcrc():
     patient = {
         "patient_id": "TEST-PATIENT-MODE-001",
         "disease": {"id": "DIS-CRC"},
+        "disease_state": "metastatic",
         "line_of_therapy": 1,
         "biomarkers": {"BRAF": "V600E"},
         "demographics": {"age": 58, "ecog": 1},
@@ -100,6 +101,7 @@ def test_patient_mode_emergency_banner_when_critical_rf_present():
     patient = {
         "patient_id": "TEST-PATIENT-MODE-EMER-001",
         "disease": {"id": "DIS-CRC"},
+        "disease_state": "metastatic",
         "line_of_therapy": 1,
         "biomarkers": {"BRAF": "V600E"},
     }

@@ -18,6 +18,7 @@ intro: >
 
 fixed_fields:
   disease:
+    id: DIS-CRC
     icd_o_3_morphology: "8140/3"
   line_of_therapy: 1
 
@@ -60,6 +61,16 @@ groups:
           - {value: 4, label: "4"}
         helper: "ECOG 4 → engine will not propose active treatment."
         default_value: 1
+
+      - field: "disease_state"
+        label: "Disease state"
+        type: "enum"
+        impact: "critical"
+        options:
+          - {value: "metastatic", label: "Metastatic"}
+          - {value: "adjuvant", label: "Resected, adjuvant setting"}
+          - {value: "rectal_locally_advanced_tnt", label: "Locally advanced rectal cancer (total neoadjuvant therapy)"}
+        helper: "Selects the algorithm. Without it the engine does not generate a plan."
 
       - field: "line_of_therapy"
         label: "Line of therapy"
