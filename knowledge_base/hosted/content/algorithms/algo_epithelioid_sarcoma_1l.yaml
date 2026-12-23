@@ -2,12 +2,11 @@ id: ALGO-EPITHELIOID-SARCOMA-1L
 applicable_to_disease: DIS-EPITHELIOID-SARCOMA
 applicable_to_line_of_therapy: 1
 purpose: >
-  Select 1L systemic therapy for advanced (metastatic or locally
-  advanced unresectable) epithelioid sarcoma. Tazemetostat (EZH2
-  inhibitor) is the only FDA-approved targeted therapy — requires
-  SMARCB1/INI1 loss confirmed by IHC. Doxorubicin-based cytotoxic
-  chemo is an alternative for fit patients, particularly for large
-  tumor burden or rapidly progressive disease.
+  First-line systemic therapy for advanced (metastatic or locally advanced
+  unresectable) epithelioid sarcoma. No active option is encoded: tazemetostat,
+  the only encoded option, was withdrawn from the market in March 2026. The
+  algorithm resolves to that withheld record so that the plan states why no
+  treatment is shown. A replacement requires a clinical decision.
 
 output_indications:
   - IND-EPITHELIOID-SARCOMA-1L-TAZEMETOSTAT
@@ -28,29 +27,21 @@ decision_tree:
     if_false:
       result: IND-EPITHELIOID-SARCOMA-1L-TAZEMETOSTAT
     notes: >
-      INI1 loss is present in ~90% of epithelioid sarcoma — effectively
-      universal. If IHC is unavailable or equivocal, tazemetostat is
-      still appropriate pending confirmation. Free-text condition without RF.
+      Both branches resolve to a withheld record, so no treatment is selected.
 
 sources:
+  - SRC-FDA-TAZVERIK-WITHDRAWAL-2026
   - SRC-EZH202-GOUNDER-2020
   - SRC-ESMO-SARCOMA-2024
 last_reviewed: "2026-05-04"
 notes: >
-  Tazemetostat is the only FDA-approved targeted therapy for epithelioid
-  sarcoma (accelerated approval January 2020 based on EZH-202 ORR ~15%).
-  Doxorubicin-based chemotherapy is commonly used in clinical practice
-  for high-volume/rapidly progressive disease — not encoded here as a
-  separate indication. SMARCB1/INI1 IHC should be performed on all
-  diagnostic biopsies of suspected epithelioid sarcoma.
+  Tazemetostat was withdrawn from the market in all indications in March 2026 because of haematologic second primary malignancies in SYMPHONY-1; no substitute has been encoded. Doxorubicin-based
+  chemotherapy is mentioned in older versions of this record but is not encoded
+  as an indication.
 notes_ua: >
-  Таземетостат є єдиним схваленим FDA цільовим препаратом для
-  епітеліоїдної саркоми (прискорене схвалення, січень 2020 на основі
-  EZH-202 ЧВВ ~15%). Хіміотерапія на основі доксорубіцину широко
-  застосовується в клінічній практиці при великому об'ємі пухлини або
-  швидкому прогресуванні — тут не закодована як окреме показання.
-  SMARCB1/INI1 ІГХ має виконуватися при всіх діагностичних біопсіях
-  підозрілої епітеліоїдної саркоми.
+  Таземетостат відкликано з ринку за всіма показаннями в березні 2026 через вторинні злоякісні пухлини крові в дослідженні SYMPHONY-1; заміну не закодовано. Хіміотерапія на
+  основі доксорубіцину згадувалась у попередніх версіях запису, але як окреме
+  показання не закодована.
 ukrainian_review_status: pending_clinical_signoff
 ukrainian_drafted_by: claude_ua_13
 draft_revision: 2

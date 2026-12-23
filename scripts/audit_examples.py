@@ -71,6 +71,9 @@ def _audit_case(case: CaseEntry, *, examples_dir: Path, kb_root: Path) -> dict[s
             profile_withheld = bool(plan and plan.knowledge_base_state.get('profile_selection_withheld') is True)
             if histology_withheld and (plan.tracks or plan.sequencing_tracks or result.default_indication_id):
                 record['issues'].append('histology-withheld output still contains a treatment selection')
+            planning_withheld = bool(plan and plan.knowledge_base_state.get('planning_selection_withheld') is True)
+            if planning_withheld and (plan.tracks or plan.sequencing_tracks or result.default_indication_id):
+                record['issues'].append('planning-withheld output still contains a treatment selection')
             if profile_withheld and (plan.tracks or plan.sequencing_tracks or result.default_indication_id):
                 record['issues'].append('profile-withheld output still contains a treatment selection')
             if plan is None or not plan.tracks:
@@ -85,6 +88,11 @@ def _audit_case(case: CaseEntry, *, examples_dir: Path, kb_root: Path) -> dict[s
                         and any('Histology applicability' in warning for warning in result.warnings)):
                     record['status'] = 'withheld'
                     record['withheld_reason'] = 'Histology-specific treatment route not confirmed; no automatic substitute.'
+                elif (planning_withheld and not plan.sequencing_tracks
+                        and result.default_indication_id is None
+                        and plan.knowledge_base_state.get('planning_withholding_reason')):
+                    record['status'] = 'withheld'
+                    record['withheld_reason'] = 'Treatment record withheld from planning; no automatic substitute.'
                 else:
                     record["issues"].append("no treatment or prevention plan generated")
             if case.scenario_type == "diagnostic":

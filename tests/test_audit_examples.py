@@ -8,6 +8,12 @@ from types import SimpleNamespace
 import pytest
 from scripts import audit_examples as audit_module
 
+# Their only encoded option, tazemetostat, was withdrawn from the market in 2026.
+WITHDRAWN_DRUG_CASES = {
+    'coverage-epithelioid-sarcoma-tazemetostat-1l',
+    'bma-bma-smarcb1-epithelioid-sarcoma',
+}
+
 
 def test_example_registry_has_structured_publication_metadata():
     assert QUARANTINED_CASE_IDS
@@ -30,7 +36,7 @@ def test_public_example_audit_passes_and_all_bma_profiles_are_registered():
         'burkitt-high-risk',
         'bma-bma-nrg1-fusion-nsclc',
         'bma-bma-ntrk-fusion-nsclc',
-    }
+    } | WITHDRAWN_DRUG_CASES
     assert report['summary']['withheld'] == len(withheld)
     assert withheld['burkitt-high-risk']['withheld_reason'] == (
         'Required profile/protocol context not confirmed; no automatic substitute.'
@@ -38,6 +44,10 @@ def test_public_example_audit_passes_and_all_bma_profiles_are_registered():
     for case_id in ['bma-bma-nrg1-fusion-nsclc', 'bma-bma-ntrk-fusion-nsclc']:
         assert withheld[case_id]['withheld_reason'] == (
             'Histology-specific treatment route not confirmed; no automatic substitute.'
+        )
+    for case_id in WITHDRAWN_DRUG_CASES:
+        assert withheld[case_id]['withheld_reason'] == (
+            'Treatment record withheld from planning; no automatic substitute.'
         )
     assert report['summary']['passed'] + report['summary']['withheld'] == report['summary']['checked']
 
