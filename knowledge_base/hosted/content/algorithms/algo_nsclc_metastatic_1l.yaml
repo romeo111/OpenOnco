@@ -34,17 +34,31 @@ decision_tree:
     evaluate:
       any_of:
         - red_flag: RF-NSCLC-HIGH-RISK-BIOLOGY
+        # A recorded EGFR variant is a driver even without a "positive" status.
+        - red_flag: RF-NSCLC-EGFR-EX19DEL-ACTIONABLE
+        - red_flag: RF-NSCLC-EGFR-EX20INS-ACTIONABLE
+        - finding: "egfr_mutation"
+          value: "L858R"
+        - finding: "egfr_l858r"
+          value: true
+        - clinician_confirmation:
+            id: CC-ALGO-NSCLC-METASTATIC-1L-C9EBEE14998F
+            label: "EGFR L858R or other classical sensitizing mutation"
+            legacy_condition: "EGFR L858R or other classical sensitizing mutation"
     if_true:
       next_step: 2
     if_false:
       next_step: 9
 
-  # Step 2 — EGFR sensitizing mutation (ex19del / L858R / ex20ins).
+  # Step 2 — EGFR sensitizing mutation (ex19del / L858R).
   - step: 2
     evaluate:
       any_of:
         - red_flag: RF-NSCLC-EGFR-EX19DEL-ACTIONABLE
-        - red_flag: RF-NSCLC-EGFR-EX20INS-ACTIONABLE
+        - finding: "egfr_mutation"
+          value: "L858R"
+        - finding: "egfr_l858r"
+          value: true
         - clinician_confirmation:
             id: CC-ALGO-NSCLC-METASTATIC-1L-C9EBEE14998F
             label: "EGFR L858R or other classical sensitizing mutation"
@@ -53,8 +67,47 @@ decision_tree:
       result: IND-NSCLC-EGFR-MUT-MET-1L
       notes: >
         EGFR sensitizing (ex19del/L858R): osimertinib 80 mg QD (FLAURA; mOS 38.6m).
-        EGFR ex20ins: amivantamab+carboplatin+pemetrexed (PAPILLON; PFS HR 0.40)
-        or amivantamab+lazertinib (MARIPOSA). Routing handled within IND-NSCLC-EGFR-MUT-MET-1L.
+    if_false:
+      next_step: 21
+
+  # Step 21 — EGFR exon 20 insertion. The osimertinib label covers exon 19
+  # deletions and L858R only; the approved first-line option is not encoded.
+  - step: 21
+    evaluate:
+      any_of:
+        - red_flag: RF-NSCLC-EGFR-EX20INS-ACTIONABLE
+    if_true:
+      result: null
+      withhold_reason: >-
+        EGFR exon 20 insertion is recorded. The encoded EGFR option, osimertinib,
+        is labelled for exon 19 deletions and L858R. Amivantamab with carboplatin
+        and pemetrexed is approved for this variant but is not encoded for first
+        line. Awaiting clinical review.
+      withhold_reason_ua: >-
+        Зазначено інсерцію в екзоні 20 EGFR. Закодований варіант, осимертиніб,
+        має показання для делецій екзона 19 та L858R. Для цієї мутації схвалено
+        амівантамаб із карбоплатином і пеметрекседом, але для першої лінії його
+        тут не закодовано. Очікує клінічного перегляду.
+    if_false:
+      next_step: 22
+
+  # Step 22 — EGFR positive, variant not stated or not encoded: ask instead of falling through
+  # to checkpoint-inhibitor routes.
+  - step: 22
+    evaluate:
+      any_of:
+        - finding: "BIO-EGFR-MUTATION"
+          value: "positive"
+    if_true:
+      result: null
+      withhold_reason: >-
+        EGFR is positive, but the variant is not stated or has no encoded
+        first-line option. The choice depends on the variant; only exon 19
+        deletion and L858R have an option here. Awaiting clinical review.
+      withhold_reason_ua: >-
+        EGFR позитивний, але варіант мутації не вказано або для нього не
+        закодовано першої лінії. Вибір залежить від варіанта; тут він є лише для
+        делеції екзона 19 та L858R. Очікує клінічного перегляду.
     if_false:
       next_step: 3
 
@@ -209,7 +262,7 @@ notes: >
   The 2026-05-09 review date described the previous algorithm revision only.
 
   NSCLC DRIVER CASCADE (1L):
-  EGFR (ex19del/L858R/ex20ins) → ALK fusion → ROS1 fusion → MET ex14 →
+  EGFR (ex19del/L858R; ex20ins and unspecified variants stop) → ALK fusion → ROS1 fusion → MET ex14 →
   RET fusion → BRAF V600E → NTRK fusion → PD-L1 ICI ± chemo
 
   Driver prevalence in non-squamous NSCLC (approximate):
