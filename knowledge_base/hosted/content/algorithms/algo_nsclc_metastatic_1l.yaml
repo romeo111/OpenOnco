@@ -89,26 +89,6 @@ decision_tree:
         амівантамаб із карбоплатином і пеметрекседом, але для першої лінії його
         тут не закодовано. Очікує клінічного перегляду.
     if_false:
-      next_step: 22
-
-  # Step 22 — EGFR positive, variant not stated or not encoded: ask instead of falling through
-  # to checkpoint-inhibitor routes.
-  - step: 22
-    evaluate:
-      any_of:
-        - finding: "BIO-EGFR-MUTATION"
-          value: "positive"
-    if_true:
-      result: null
-      withhold_reason: >-
-        EGFR is positive, but the variant is not stated or has no encoded
-        first-line option. The choice depends on the variant; only exon 19
-        deletion and L858R have an option here. Awaiting clinical review.
-      withhold_reason_ua: >-
-        EGFR позитивний, але варіант мутації не вказано або для нього не
-        закодовано першої лінії. Вибір залежить від варіанта; тут він є лише для
-        делеції екзона 19 та L858R. Очікує клінічного перегляду.
-    if_false:
       next_step: 3
 
   # Step 3 — ALK fusion.
@@ -196,6 +176,26 @@ decision_tree:
         NTRK fusion: larotrectinib 100 mg BID (ORR ~75%; tumor-agnostic FDA approval).
         Entrectinib 600 mg QD (ORR ~57%; also ROS1/ALK active; CNS-active) is alternative.
         RNA-NGS preferred for NTRK fusion detection.
+    if_false:
+      next_step: 22
+
+  # Step 22 — EGFR positive, variant not stated or not encoded: ask instead of falling through
+  # to checkpoint-inhibitor routes.
+  - step: 22
+    evaluate:
+      any_of:
+        - finding: "BIO-EGFR-MUTATION"
+          value: "positive"
+    if_true:
+      result: null
+      withhold_reason: >-
+        EGFR is positive, but the variant is not stated or has no encoded
+        first-line option. The choice depends on the variant; only exon 19
+        deletion and L858R have an option here. Awaiting clinical review.
+      withhold_reason_ua: >-
+        EGFR позитивний, але варіант мутації не вказано або для нього не
+        закодовано першої лінії. Вибір залежить від варіанта; тут він є лише для
+        делеції екзона 19 та L858R. Очікує клінічного перегляду.
     if_false:
       next_step: 9
 
