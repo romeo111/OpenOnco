@@ -2,6 +2,10 @@ id: IND-BREAST-HER2-POS-MET-2L-TDXD
 plan_track: standard
 
 applicable_to:
+  # An explicit negative target result withholds this option.
+  excluded_profile_values:
+    biomarkers.BIO-HER2-SOLID: [negative, Negative]
+    findings.her2_status: [negative, Negative]
   disease_id: DIS-BREAST
   receptor_subtype: HER2_POS
   stage_stratum: METASTATIC

@@ -2,6 +2,11 @@ id: IND-PTLD-MAINTENANCE-RITUXIMAB
 plan_track: standard
 
 applicable_to:
+  # An explicit negative target result withholds this option.
+  excluded_profile_values:
+    biomarkers.BIO-CD20-IHC: [negative, Negative]
+    findings.cd20_status: [negative, Negative]
+    findings.cd20_ihc_status: [negative, Negative]
   disease_id: DIS-PTLD
   line_of_therapy: 2
   stage_requirements:

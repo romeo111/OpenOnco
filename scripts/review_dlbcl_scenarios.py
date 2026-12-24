@@ -50,7 +50,7 @@ def scenarios() -> list[dict]:
     add("cd20-unknown", "CD20 result unknown", {"biomarkers.BIO-CD20-IHC": "unknown",
         "findings.cd20_ihc_status": "unknown"}, category="missing data")
     add("cd20-negative", "CD20 result negative", {"biomarkers.BIO-CD20-IHC": "negative",
-        "findings.cd20_ihc_status": "negative"}, category="eligibility")
+        "findings.cd20_ihc_status": "negative"}, expected=None, category="eligibility")
     add("ipi-conflict", "IPI 1 conflicts with high_ipi=true", {"findings.high_ipi": True},
         expected=INTENSIFIED, category="conflicting data")
     add("unknown-disease", "Unresolvable disease identifier", {"disease.id": "DIS-REVIEW-UNKNOWN"},

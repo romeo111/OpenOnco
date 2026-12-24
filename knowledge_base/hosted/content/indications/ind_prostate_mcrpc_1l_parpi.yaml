@@ -2,6 +2,9 @@ id: IND-PROSTATE-MCRPC-1L-PARPI
 plan_track: aggressive
 
 applicable_to:
+  # An explicit negative target result withholds this option.
+  excluded_profile_values:
+    biomarkers.BIO-HRR-PANEL: [negative, Negative, not_detected, wild_type, wildtype]
   disease_id: DIS-PROSTATE
   disease_state: mCRPC
   line_of_therapy: 1

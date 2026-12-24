@@ -2,6 +2,11 @@ id: IND-DLBCL-2L-POLA-R-BENDAMUSTINE
 plan_track: standard
 
 applicable_to:
+  # An explicit negative target result withholds this option.
+  excluded_profile_values:
+    biomarkers.BIO-CD20-IHC: [negative, Negative]
+    findings.cd20_status: [negative, Negative]
+    findings.cd20_ihc_status: [negative, Negative]
   disease_id: DIS-DLBCL-NOS
   line_of_therapy: 2
   stage_requirements: ["Relapsed/refractory after 1L R-CHOP-like regimen", "Transplant-ineligible (age >70 OR comorbidity OR ECOG ≥2)"]

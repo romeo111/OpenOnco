@@ -1,6 +1,9 @@
 id: IND-NSCLC-3L-OSI-FAILURE-AMI
 plan_track: aggressive
 applicable_to:
+  # An explicit negative target result withholds this option.
+  excluded_profile_values:
+    biomarkers.BIO-EGFR-MUTATION: [negative, Negative, not_detected, wild_type, wildtype]
   disease_id: DIS-NSCLC
   line_of_therapy: 3
   stage_requirements:

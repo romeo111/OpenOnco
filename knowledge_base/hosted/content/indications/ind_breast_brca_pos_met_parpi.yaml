@@ -2,6 +2,9 @@ id: IND-BREAST-BRCA-POS-MET-PARPI
 plan_track: standard
 
 applicable_to:
+  # An explicit negative target result withholds this option.
+  excluded_profile_values:
+    biomarkers.BIO-BRCA-GERMLINE: [negative, Negative, not_detected, wild_type, wildtype]
   disease_id: DIS-BREAST
   receptor_subtype: any_HER2_neg
   stage_stratum: METASTATIC
