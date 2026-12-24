@@ -53,11 +53,39 @@ trigger:
           value: "locally_advanced"
     - any_of:
         - finding: stage_group
-          value_not: "IV"
+          value: "I"
+        - finding: stage_group
+          value: "IA"
+        - finding: stage_group
+          value: "IB"
+        - finding: stage_group
+          value: "II"
+        - finding: stage_group
+          value: "IIA"
+        - finding: stage_group
+          value: "IIB"
+        - finding: stage_group
+          value: "III"
+        - finding: stage_group
+          value: "IIIA"
+        - finding: stage_group
+          value: "IIIB"
+        - finding: stage_group
+          value: "IIIC"
+        - finding: stage_group
+          value: "early"
         - finding: distant_metastasis
           value: false
         - finding: m_stage
           value: M0
+    # Any recorded sign of metastatic disease overrides the staging label.
+    - none_of:
+        - finding: stage_group
+          value: "IV"
+        - finding: distant_metastasis
+          value: true
+        - finding: m_stage
+          value: M1
 
 clinical_direction: intensify
 severity: major
@@ -86,15 +114,9 @@ notes: >
   W5c RF authoring. Converts free-text `{condition: "Stage I-III (early)"}` in
   ALGO-BREAST-1L step 2 (HER2+ branch) into a formal RF entity.
 
-  The trigger uses a positive stage group match (I/II/III with substages)
-  combined with a negative M0 check. The `any_of: [stage_group: "I"...]`
-  covers TNM 8th-edition staging codes; the `any_of: [stage_group ≠ "IV",
-  distant_metastasis: false]` adds belt-and-suspenders exclusion of M1.
-
-  Note: The `value_not` field is non-standard — the engine team should
-  confirm whether this negation syntax is supported. If not, use the positive
-  stage_group values as the sole trigger (stages I, II, III) without the
-  M0 negation check. The M0 confirmation is belt-and-suspenders.
+  The trigger needs an early or locally advanced stage, a positive statement
+  that there is no distant metastasis (a stage I-III group, M0, or
+  distant_metastasis false), and no recorded stage IV, M1 or distant metastasis.
 
   ALGO-BREAST-1L step 2 routes:
     if_true (RF fires = early stage): IND-BREAST-HER2-POS-EARLY-NEOADJUVANT
