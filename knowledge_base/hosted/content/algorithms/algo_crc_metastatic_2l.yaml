@@ -117,10 +117,12 @@ decision_tree:
         id: CC-ALGO-CRC-METASTATIC-2L-813599067C7A
         label: "Intervening anti-EGFR-free 2L line completed (typically bev-based)"
         legacy_condition: "Intervening anti-EGFR-free 2L line completed (typically bev-based)"
-    - clinician_confirmation:
-        id: CC-ALGO-CRC-METASTATIC-2L-FA8305908CAC
-        label: "BRAF V600E excluded (ruled out via step 2)"
-        legacy_condition: "BRAF V600E excluded (ruled out via step 2)"
+    - any_of:
+        - {finding: "braf_v600e_mutation", value: false}
+        - clinician_confirmation:
+            id: CC-ALGO-CRC-METASTATIC-2L-FA8305908CAC
+            label: "BRAF V600E excluded (ruled out via step 2)"
+            legacy_condition: "BRAF V600E excluded (ruled out via step 2)"
   if_true:
     result: IND-CRC-METASTATIC-2L-EGFRI-RECHALLENGE
   if_false:

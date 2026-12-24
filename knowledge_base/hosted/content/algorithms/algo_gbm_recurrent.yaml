@@ -69,10 +69,12 @@ decision_tree:
   - step: 4
     evaluate:
       all_of:
-        - clinician_confirmation:
-            id: CC-ALGO-GBM-RECURRENT-BB291CFC615C
-            label: "MGMT promoter methylated"
-            legacy_condition: "MGMT promoter methylated"
+        - any_of:
+            - {finding: "mgmt_methylation_status", value: "methylated"}
+            - clinician_confirmation:
+                id: CC-ALGO-GBM-RECURRENT-BB291CFC615C
+                label: "MGMT promoter methylated"
+                legacy_condition: "MGMT promoter methylated"
         - clinician_confirmation:
             id: CC-ALGO-GBM-RECURRENT-318F847B8FC6
             label: "Prior TMZ completed (≥6 adjuvant cycles or discontinued due to progression)"

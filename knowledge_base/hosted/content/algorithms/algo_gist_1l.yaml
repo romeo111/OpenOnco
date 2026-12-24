@@ -50,6 +50,7 @@ decision_tree:
             id: CC-ALGO-GIST-1L-5237C1DB2E88
             label: "KIT exon 11 mutation positive"
             legacy_condition: "KIT exon 11 mutation positive"
+        - {finding: "BIO-KIT", value: "exon-9"}
         - clinician_confirmation:
             id: CC-ALGO-GIST-1L-9C37D8629895
             label: "KIT exon 9 mutation positive"
@@ -66,6 +67,7 @@ decision_tree:
   - step: 3
     evaluate:
       any_of:
+        - {finding: "kit_pdgfra_wildtype", value: true}
         - clinician_confirmation:
             id: CC-ALGO-GIST-1L-1032FD049A4A
             label: "KIT/PDGFRA wild-type (SDH-deficient OR NF1-mutant OR uncharacterized)"

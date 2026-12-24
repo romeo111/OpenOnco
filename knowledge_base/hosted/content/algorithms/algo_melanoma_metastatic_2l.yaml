@@ -80,6 +80,9 @@ decision_tree:
     # AUTOIMMUNE-DISEASE-ICI-RISK) (DIS-MELANOMA listed in relevant_diseases).
   evaluate:
     any_of:
+    - all_of:
+        - {red_flag: RF-FITNESS-ECOG-FIT}
+        - {finding: "active_autoimmune_disease", value: false}
     - clinician_confirmation:
         id: CC-ALGO-MELANOMA-METASTATIC-2L-7BF75D1680DC
         label: "Patient fit for ipi+nivo Grade 3-4 irAE risk (ECOG 0-1, no significant baseline autoimmunity)"

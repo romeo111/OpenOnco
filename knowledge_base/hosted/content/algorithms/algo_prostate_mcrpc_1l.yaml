@@ -86,10 +86,12 @@ decision_tree:
 - step: 4
   evaluate:
     all_of:
-    - clinician_confirmation:
-        id: CC-ALGO-PROSTATE-MCRPC-1L-5B707FFF9B0F
-        label: "ECOG PS 0-2 (docetaxel eligible)"
-        legacy_condition: "ECOG PS 0-2 (docetaxel eligible)"
+    - any_of:
+        - {finding: "ecog", threshold: 2, comparator: "<="}
+        - clinician_confirmation:
+            id: CC-ALGO-PROSTATE-MCRPC-1L-5B707FFF9B0F
+            label: "ECOG PS 0-2 (docetaxel eligible)"
+            legacy_condition: "ECOG PS 0-2 (docetaxel eligible)"
     - clinician_confirmation:
         id: CC-ALGO-PROSTATE-MCRPC-1L-1B195FE6B33E
         label: "No prior taxane in mHSPC or mCRPC"

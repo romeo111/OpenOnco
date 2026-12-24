@@ -225,6 +225,7 @@ decision_tree:
                 legacy_condition: "Adenocarcinoma histology (EAC or GEJ Siewert I)"
             - condition: "histology_adenocarcinoma"
         - any_of:
+            - {finding: "pdl1_cps", threshold: 10, comparator: ">="}
             - clinician_confirmation:
                 id: CC-ALGO-ESOPH-METASTATIC-1L-54DCF59F981A
                 label: "PD-L1 CPS >= 10"
