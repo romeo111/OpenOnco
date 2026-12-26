@@ -49,9 +49,22 @@ trigger:
         - finding: "cart_ineligible"
           value: true
         - finding: "cart_ineligibility_reason"
-        - red_flag: RF-DLBCL-CART-INELIGIBLE-POST-2L
-        - red_flag: RF-CAR-T-INELIGIBLE-AGE-COMORBID
-        - red_flag: RF-CAR-T-INELIGIBLE-ORGAN
+        - all_of:
+            - {finding: "ecog", threshold: 2, comparator: ">="}
+            - {finding: "age", threshold: 70, comparator: ">="}
+        # RF-CAR-T-INELIGIBLE-AGE-COMORBID and RF-CAR-T-INELIGIBLE-ORGAN criteria,
+        # written out: a RedFlag trigger cannot reference another RedFlag.
+        - {finding: "age", threshold: 80, comparator: ">="}
+        - all_of:
+          - {finding: "age", threshold: 75, comparator: ">="}
+          - {finding: "charlson_score", threshold: 4, comparator: ">="}
+        - {finding: "mmse_score", threshold: 24, comparator: "<="}
+        - {finding: "cognitive_impairment_significant", value: true}
+        - {finding: "lvef_percent", threshold: 40, comparator: "<"}
+        - {finding: "creatinine_clearance_ml_min", threshold: 30, comparator: "<"}
+        - {finding: "bilirubin_ratio_to_uln", threshold: 2, comparator: ">"}
+        - {finding: "ast_alt_ratio_to_uln", threshold: 5, comparator: ">"}
+        - {finding: "active_uncontrolled_infection", value: true}
         - finding: "post_cart_relapse"
           value: true
 

@@ -55,7 +55,7 @@ from .histology import histology_confirmed
 from .profile_applicability import unconfirmed_profile_fields
 from .medication_screen import evaluate_bv_bleomycin_reference
 from .access_matrix import build_access_matrix
-from .algorithm_eval import walk_algorithm
+from .algorithm_eval import walk_algorithm, withhold_reason
 from .experimental_options import SearchFn, enumerate_experimental_options
 from .actionability_types import ActionabilityLayer
 from .redflag_eval import ecog_performance_status, evaluate_redflag_trigger
@@ -1106,7 +1106,11 @@ def generate_plan(
         current_candidate_ids = []
         sequencing_candidate_ids = []
 
-    planning_reason = record_block(current_default_id) or record_block(selected)
+    # An authored stop in the decision tree outranks the algorithm default.
+    algorithm_stop = withhold_reason(trace)
+    planning_reason = (
+        algorithm_stop or record_block(current_default_id) or record_block(selected)
+    )
     planning_selection_withheld = bool(planning_reason)
     if planning_selection_withheld:
         result.warnings.append(f'Planning record withheld: {planning_reason} No treatment or automatic substitute selected.')
@@ -1203,6 +1207,10 @@ def generate_plan(
         "medication_screens": list(medication_screens.values()),
         "planning_selection_withheld": planning_selection_withheld,
         "planning_withholding_reason": planning_reason,
+        "algorithm_stop": (
+            {"reason": algorithm_stop, "reason_ua": withhold_reason(trace, "withhold_reason_ua")}
+            if algorithm_stop else None
+        ),
         "histology_selection_withheld": histology_selection_withheld,
         "profile_selection_withheld": profile_selection_withheld,
         "unconfirmed_profile_fields": unconfirmed_fields,

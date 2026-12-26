@@ -46,8 +46,19 @@ trigger:
       - finding: "age"
         threshold: 70
         comparator: ">="
-    - red_flag: RF-CAR-T-INELIGIBLE-AGE-COMORBID
-    - red_flag: RF-CAR-T-INELIGIBLE-ORGAN
+    # RF-CAR-T-INELIGIBLE-AGE-COMORBID and RF-CAR-T-INELIGIBLE-ORGAN criteria,
+    # written out: a RedFlag trigger cannot reference another RedFlag.
+    - {finding: "age", threshold: 80, comparator: ">="}
+    - all_of:
+      - {finding: "age", threshold: 75, comparator: ">="}
+      - {finding: "charlson_score", threshold: 4, comparator: ">="}
+    - {finding: "mmse_score", threshold: 24, comparator: "<="}
+    - {finding: "cognitive_impairment_significant", value: true}
+    - {finding: "lvef_percent", threshold: 40, comparator: "<"}
+    - {finding: "creatinine_clearance_ml_min", threshold: 30, comparator: "<"}
+    - {finding: "bilirubin_ratio_to_uln", threshold: 2, comparator: ">"}
+    - {finding: "ast_alt_ratio_to_uln", threshold: 5, comparator: ">"}
+    - {finding: "active_uncontrolled_infection", value: true}
 
 clinical_direction: intensify
 
@@ -76,7 +87,7 @@ notes: >
   Alternative composite path: explicit ECOG ≥2 + age ≥70 (frail older
   cohort) as observed in LOTIS-2 enrollment criteria. Universal
   CAR-T-ineligible RFs (age ≥75 + Charlson ≥4 OR organ dysfunction)
-  are folded in via red_flag refs — this composite RF is the broader
+  are written out in the trigger — this composite RF is the broader
   DLBCL-specific ineligibility signal.
 notes_ua: >
   Truthy lookup `cart_ineligibility_reason` — якщо patient JSON встановлює
@@ -87,7 +98,7 @@ notes_ua: >
   Альтернативний композитний шлях: явні ECOG ≥2 + вік ≥70 (frail older
   cohort) як в критеріях зарахування LOTIS-2. Універсальні
   CAR-T-ineligible RFs (вік ≥75 + Charlson ≥4 АБО органна дисфункція)
-  включені через red_flag refs — цей композитний RF є ширшим
+  виписані в самому тригері — цей композитний RF є ширшим
   DLBCL-специфічним сигналом ineligibility.
 ukrainian_review_status: pending_clinical_signoff
 ukrainian_drafted_by: claude_ua_09

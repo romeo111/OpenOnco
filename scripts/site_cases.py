@@ -3564,10 +3564,10 @@ CASES: list[CaseEntry] = [
         case_id="variant-hcv_mzl-relapsed-2l",
         file="variant_hcv_mzl_relapsed_2l.json",
         label_ua="DIS-HCV-MZL · Релапс / 2-а лінія",
-        summary_ua="Автогенерований variant 'relapsed_2l'. Engine: 1 tracks. Синтетичний профіль — не для клінічних рішень.",
+        summary_ua="Автогенерований variant 'relapsed_2l'. РНК HCV виявляється, тому рушій не обирає лікування і пояснює чому. Синтетичний профіль — не для клінічних рішень.",
         badge="Variant", badge_class="bdg-stub", category="b_indolent",
         label_en="DIS-HCV-MZL · Relapsed / 2nd line",
-        summary_en="Auto-generated variant 'relapsed_2l'. Engine: 1 tracks. Synthetic profile — not for clinical decisions.",
+        summary_en="Auto-generated variant 'relapsed_2l'. HCV RNA is detectable, so the engine selects no treatment and states why. Synthetic profile — not for clinical decisions.",
     ),
     CaseEntry(
         case_id="variant-hcv_mzl-biomarker-act",

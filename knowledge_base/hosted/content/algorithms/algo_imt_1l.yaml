@@ -13,12 +13,24 @@ decision_tree:
   - step: 1
     evaluate:
       any_of:
+        - finding: "BIO-ALK-FUSION"
+          value: "positive"
         - clinician_confirmation:
             id: CC-ALGO-IMT-1L-C1F0FDBDD6E7
             label: "BIO-ALK-FUSION positive"
             legacy_condition: "BIO-ALK-FUSION positive"
-          biomarker: BIO-ALK-FUSION
-    branch_target: IND-IMT-ALK-CRIZOTINIB
+    if_true:
+      result: IND-IMT-ALK-CRIZOTINIB
+    if_false:
+      result: null
+      withhold_reason: >-
+        An ALK fusion is negative or not recorded. The only encoded option,
+        crizotinib, requires it. No option without the fusion is encoded.
+        Awaiting clinical review.
+      withhold_reason_ua: >-
+        Перебудова ALK негативна або не зазначена. Єдиний закодований варіант,
+        кризотиніб, її потребує. Варіанта без перебудови не закодовано.
+        Очікує клінічного перегляду.
 
 reviewer_signoffs: 0
 notes: >

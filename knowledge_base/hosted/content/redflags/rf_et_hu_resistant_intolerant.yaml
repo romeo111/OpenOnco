@@ -50,10 +50,13 @@ trigger:
       value: "intolerant"
     - finding: "thrombosis_on_hu"
       value: true
-    - finding: "platelet_on_hu"
-      threshold: 600
-      comparator: ">="
-      condition_context: "on_max_tolerated_hu_3mo"
+    # Resistance needs both the count and an adequate hydroxyurea trial.
+    - all_of:
+        - finding: "platelet_on_hu"
+          threshold: 600
+          comparator: ">="
+        - finding: "on_max_tolerated_hu_3mo"
+          value: true
 
 clinical_direction: de-escalate
 severity: major

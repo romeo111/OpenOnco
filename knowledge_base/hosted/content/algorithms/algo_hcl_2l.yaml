@@ -11,10 +11,10 @@ purpose: >
     RITUXIMAB (vemurafenib + rituximab combo, NEJM Tiacci 2021;
     chemo-free, deep MRD-negative responses).
 
-  - BRAF-V600E NEGATIVE (HCL-variant or rare WT): cladribine
-    retreatment OR pentostatin switch (free-text — no dedicated
-    IND-HCL-2L-CLADRIBINE-RETREATMENT exists; use IND-HCL-1L-*
-    placeholders + MDT note flagging "retreatment, not de novo").
+  - BRAF-V600E NEGATIVE or NOT RECORDED: no treatment is selected and the
+    plan states why. Vemurafenib targets BRAF V600E, which HCL-variant lacks;
+    purine-analogue retreatment and rituximab-based options have no 2L
+    Indication yet.
 
   2L entry triggered by: documented HCL relapse (cytopenia
   recurrence, splenomegaly progression, marrow infiltration) ≥1y
@@ -29,28 +29,69 @@ default_indication: IND-HCL-2L-VEMURAFENIB
 alternative_indication: IND-HCL-2L-VEMURAFENIB
 
 decision_tree:
-  # Step 1 — frail / organ dysfunction precluding both vemurafenib
-  # (hepatic, QTc, severe arthralgia history) and intensive purine
-  # retreatment: free-text rituximab monotherapy or best-supportive-
-  # care.
+  # Step 1 — the only encoded 2L option targets BRAF V600E. Without a recorded
+  # positive result there is nothing to select: HCL-variant lacks BRAF V600E,
+  # and purine-analogue retreatment is not encoded as a 2L Indication.
   - step: 1
+    evaluate:
+      any_of:
+        - finding: "BIO-BRAF-V600E"
+          value: "positive"
+        - finding: "braf_v600e_mutation"
+          value: true
+        - clinician_confirmation:
+            id: CC-ALGO-HCL-2L-65F256E85918
+            label: "Classic HCL (BRAF-V600E+), 2L+ relapsed/refractory"
+            legacy_condition: "Classic HCL (BRAF-V600E+), 2L+ relapsed/refractory"
+    if_true:
+      next_step: 2
+    if_false:
+      result: null
+      withhold_reason: >-
+        BRAF V600E is negative or not recorded, and the only encoded option for
+        relapsed hairy cell leukemia is BRAF-targeted. Confirm BRAF V600E and
+        exclude HCL-variant. Purine-analogue retreatment and rituximab-based
+        options are not encoded for this line. Awaiting clinical review.
+      withhold_reason_ua: >-
+        BRAF V600E негативний або не зазначений, а єдиний закодований варіант
+        для рецидиву волосатоклітинного лейкозу націлений на BRAF. Підтвердьте
+        BRAF V600E і виключіть варіантну форму (HCL-v). Повторний курс пуринового
+        аналога та варіанти з ритуксимабом для цієї лінії не закодовані. Очікує
+        клінічного перегляду.
+
+  # Step 2 — vemurafenib contraindicated or inaccessible.
+  - step: 2
+    evaluate:
+      any_of:
+        - clinician_confirmation:
+            id: CC-ALGO-HCL-2L-99FBD3B28D08
+            label: "Vemurafenib inaccessible / contraindicated (severe arthralgia history, QTc prolongation, hepatic dysfunction)"
+            legacy_condition: "Vemurafenib inaccessible / contraindicated (severe arthralgia history, QTc prolongation, hepatic dysfunction)"
+    if_true:
+      result: null
+      withhold_reason: >-
+        Vemurafenib is recorded as contraindicated or inaccessible and no other
+        second-line option is encoded for hairy cell leukemia. Awaiting clinical
+        review.
+      withhold_reason_ua: >-
+        Зазначено, що вемурафеніб протипоказаний або недоступний, а іншого
+        варіанта другої лінії для волосатоклітинного лейкозу не закодовано.
+        Очікує клінічного перегляду.
+    if_false:
+      next_step: 3
+
+  # Step 3 — BRAF V600E-positive relapse. Frailty, organ dysfunction and early
+  # progression are surfaced as RedFlags; they do not change the only option.
+  - step: 3
     evaluate:
       any_of:
         - red_flag: RF-HCL-FRAILTY-AGE
         - red_flag: RF-HCL-ORGAN-DYSFUNCTION
-    if_true:
-      result: IND-HCL-2L-VEMURAFENIB  # placeholder; see notes — R-mono / BSC alternative
-    if_false:
-      next_step: 2
-
-  # Step 2 — BRAF-V600E POSITIVE (classic HCL ~100%): vemurafenib
-  # + rituximab is the chemo-free targeted 2L preferred per NCCN /
-  # NEJM Tiacci 2021 (median PFS not reached, deep MRD-).
-  - step: 2
-    evaluate:
-      all_of:
-        - biomarker: BIO-BRAF-V600E
-          comparator: "positive"
+        - red_flag: RF-HCL-TRANSFORMATION-PROGRESSION
+        - clinician_confirmation:
+            id: CC-ALGO-HCL-2L-B6BD886FAA0C
+            label: "Late relapse (>1y from 1L) — cladribine retreatment retains efficacy"
+            legacy_condition: "Late relapse (>1y from 1L) — cladribine retreatment retains efficacy"
         - clinician_confirmation:
             id: CC-ALGO-HCL-2L-41D4BF781649
             label: "HCL relapse documented (cytopenia, splenomegaly, marrow infiltration) OR primary refractory after 1L purine"
@@ -58,59 +99,18 @@ decision_tree:
     if_true:
       result: IND-HCL-2L-VEMURAFENIB
     if_false:
-      next_step: 3
-    notes: "MDT-only after CSD-7A audit — composite is biomarker/disease-specific (not fitness/eligibility/prior-therapy), so no pan-disease RF applies. Wireable only via dedicated disease-specific RFs in a future round."
-
-  # Step 3 — BRAF-V600E NEGATIVE (HCL-variant) OR vemurafenib
-  # contraindicated/inaccessible: cladribine retreatment (>1y
-  # interval from 1L) OR pentostatin switch. No dedicated 2L
-  # indication; routes to IND-HCL-1L-CLADRIBINE / IND-HCL-1L-
-  # PENTOSTATIN with MDT note.
-  - step: 3
-    evaluate:
-      any_of:
-        - biomarker: BIO-BRAF-V600E
-          comparator: "negative (HCL-variant or rare WT)"
-        - clinician_confirmation:
-            id: CC-ALGO-HCL-2L-99FBD3B28D08
-            label: "Vemurafenib inaccessible / contraindicated (severe arthralgia history, QTc prolongation, hepatic dysfunction)"
-            legacy_condition: "Vemurafenib inaccessible / contraindicated (severe arthralgia history, QTc prolongation, hepatic dysfunction)"
-        - clinician_confirmation:
-            id: CC-ALGO-HCL-2L-B6BD886FAA0C
-            label: "Late relapse (>1y from 1L) — cladribine retreatment retains efficacy"
-            legacy_condition: "Late relapse (>1y from 1L) — cladribine retreatment retains efficacy"
-        - red_flag: RF-HCL-ORGAN-DYSFUNCTION
-        - red_flag: RF-HCL-TRANSFORMATION-PROGRESSION
-    if_true:
-      result: IND-HCL-2L-VEMURAFENIB  # placeholder; see notes — cladribine retreatment / pentostatin
-    if_false:
-      next_step: 4
-
-  # Step 4 — default: BRAF-V600E+ classic HCL → vemurafenib +
-  # rituximab.
-  - step: 4
-    evaluate:
-      any_of:
-        - clinician_confirmation:
-            id: CC-ALGO-HCL-2L-65F256E85918
-            label: "Classic HCL (BRAF-V600E+), 2L+ relapsed/refractory"
-            legacy_condition: "Classic HCL (BRAF-V600E+), 2L+ relapsed/refractory"
-        - red_flag: RF-HCL-TRANSFORMATION-PROGRESSION
-    if_true:
-      result: IND-HCL-2L-VEMURAFENIB
-    if_false:
       result: IND-HCL-2L-VEMURAFENIB
 
 sources:
   - SRC-NCCN-BCELL-2025
+  - SRC-PDQ
 
 last_reviewed: "2026-04-27"
 notes: >
   OOS / wiring gaps:
   (1) IND-HCL-2L-CLADRIBINE-RETREATMENT (cladribine 7-day course
   retreatment >1y after 1L response) — not modeled as dedicated
-  2L indication. Step 3 routes via free-text MDT note; reuses
-  IND-HCL-1L-CLADRIBINE regimen.
+  2L indication; not selectable from this algorithm.
   (2) IND-HCL-2L-PENTOSTATIN-SWITCH — not modeled.
   (3) Moxetumomab pasudotox (anti-CD22 immunotoxin, FDA 2018) for
   ≥3L HCL — withdrawn from market 2023 (sponsor decision), not
@@ -131,8 +131,7 @@ notes_ua: >
   OOS / прогалини в підключенні:
   (1) IND-HCL-2L-CLADRIBINE-RETREATMENT (повторний 7-денний курс кладрибіну
   >1 р після відповіді на 1L) — не змодельовано як окреме 2L показання.
-  Крок 3 маршрутизується через текстову примітку МДТ; повторно використовує
-  схему IND-HCL-1L-CLADRIBINE.
+  Цей алгоритм його не обирає.
   (2) IND-HCL-2L-PENTOSTATIN-SWITCH — не змодельовано.
   (3) Мокситумомаб пасудотокс (анти-CD22 імунотоксин, FDA 2018) для ≥3L
   ВКЛ — вилучено з ринку 2023 (рішення спонсора), не змодельовано.
