@@ -2,6 +2,10 @@ id: IND-BREAST-HR-POS-2L-ESR1-ELACESTRANT
 plan_track: standard
 
 applicable_to:
+  # An explicit negative target result withholds this option.
+  excluded_profile_values:
+    biomarkers.BIO-ESTROGEN-RECEPTOR: [negative, Negative]
+    biomarkers.BIO-ESR1: [negative, Negative, not_detected, wild_type, wildtype]
   disease_id: DIS-BREAST
   receptor_subtype: HR_POS_HER2_NEG
   stage_stratum: METASTATIC

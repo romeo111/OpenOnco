@@ -2,6 +2,9 @@ id: IND-PDAC-MAINTENANCE-OLAPARIB-BRCA
 plan_track: aggressive
 
 applicable_to:
+  # An explicit negative target result withholds this option.
+  excluded_profile_values:
+    biomarkers.BIO-BRCA1-BRCA2-GERMLINE: [negative, Negative, not_detected, wild_type, wildtype]
   disease_id: DIS-PDAC
   line_of_therapy: 1
   stage_requirements: ["Stage IV (metastatic)", "Post ≥16 weeks platinum-based induction without progression"]

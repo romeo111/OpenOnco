@@ -2,6 +2,9 @@ id: IND-PROSTATE-MCRPC-2L-LU-PSMA
 plan_track: standard
 
 applicable_to:
+  # An explicit negative target result withholds this option.
+  excluded_profile_values:
+    biomarkers.BIO-PSMA-PET: [negative, Negative]
   disease_id: DIS-PROSTATE
   disease_state: mCRPC
   # line_of_therapy intentionally unset: used by algorithms of different LOTs; algorithm is routing authority.

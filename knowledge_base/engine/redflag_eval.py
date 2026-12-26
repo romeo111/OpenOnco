@@ -131,7 +131,9 @@ FINDING_ALIASES: dict[str, tuple[str, ...]] = {
     "ldh_ratio_to_uln": ("ldh_ulnratio",),
     "ldh_ulnratio": ("ldh_ratio_to_uln",),
     "hcv_status": ("hcv_rna", "anti_hcv", "BIO-HCV-RNA", "BIO-HCV-STATUS"),
-    "hcv_rna": ("hcv_status", "anti_hcv", "BIO-HCV-RNA"),
+    "hcv_rna": (
+        "BIO-HCV-RNA", "hcv_rna_positive", "hcv_rna_status", "hcv_status", "anti_hcv",
+    ),
     "anti_hcv": ("hcv_status", "hcv_rna", "BIO-HCV-STATUS"),
     "her2_status": ("BIO-HER2-SOLID", "BIO-HER2"),
     "BIO-HER2-SOLID": ("her2_status",),
@@ -216,6 +218,65 @@ def ecog_performance_status(*sections: Any) -> int:
     return best
 
 
+# Hepatitis C. An antibody shows past or present exposure; only RNA shows
+# current infection (CDC, Clinical Screening and Diagnosis for Hepatitis C).
+_HCV_RNA_KEYS = (
+    "hcv_rna", "BIO-HCV-RNA", "hcv_rna_positive", "hcv_rna_status", "hcv_rna_iu_ml",
+)
+_HCV_STATUS_KEYS = ("hcv_status", "BIO-HCV-STATUS")
+_HCV_ANTIBODY_KEYS = ("anti_hcv", "hcv_antibody_positive")
+_HCV_CLEARED = ("undetect", "not detect", "not_detect", "negative", "svr", "cured")
+
+
+def _hcv_result(value: Any) -> str | None:
+    if isinstance(value, bool) or isinstance(value, (int, float)):
+        return "positive" if value else "negative"
+    if not isinstance(value, str):
+        return None
+    text = value.strip().lower()
+    if text.startswith(("detect", "active")):
+        return "positive"
+    if any(token in text for token in _HCV_CLEARED):
+        return "negative"
+    return "positive" if text.startswith("positive") else None
+
+
+def hcv_infection_state(findings: dict[str, Any]) -> str | None:
+    """``positive`` / ``negative`` by RNA, ``antibody_only`` when RNA is unknown.
+
+    A conflict between RNA results reads as ``positive``.
+    """
+    rna = {_hcv_result(findings.get(key)) for key in _HCV_RNA_KEYS}
+    antibody = {_hcv_result(findings.get(key)) for key in _HCV_ANTIBODY_KEYS}
+    for key in _HCV_STATUS_KEYS:
+        value = findings.get(key)
+        if not isinstance(value, str):
+            continue
+        text = value.strip().lower()
+        if text.startswith("active"):
+            rna.add("positive")
+        elif "cured" in text or "svr" in text:
+            rna.add("negative")
+        elif text.startswith(("positive", "anti-hcv-positive")):
+            antibody.add("positive")
+        elif text.startswith(("negative", "anti-hcv-negative")):
+            antibody.add("negative")
+    if "positive" in rna:
+        return "positive"
+    if "negative" in rna:
+        return "negative"
+    if "positive" in antibody:
+        return "antibody_only"
+    return "negative" if "negative" in antibody else None
+
+
+def _hcv_rna_matches(findings: dict[str, Any], expected: str) -> bool:
+    """``positive`` is a screening gate: an antibody without RNA keeps it open
+    until RNA is recorded. ``detectable`` needs a positive RNA result."""
+    state = hcv_infection_state(findings)
+    return state == "positive" or (state == "antibody_only" and expected == "positive")
+
+
 def _resolve_finding(findings: dict[str, Any], key: str) -> Any:
     """Read a finding by name, falling back to known aliases. Returns the
     raw value (None if absent). Used by both trigger evaluation and the
@@ -284,6 +345,9 @@ def _eval_clause(clause: dict, findings: dict[str, Any]) -> bool:
             return bool(fn(_as_number(actual), clause["threshold"]))
         except TypeError:
             return False
+
+    if finding_key == "hcv_rna" and clause.get("value") in ("positive", "detectable"):
+        return _hcv_rna_matches(findings, clause["value"])
 
     if "value" in clause:
         return _value_matches(finding_key, actual, clause["value"])

@@ -2,6 +2,10 @@ id: IND-GASTRIC-METASTATIC-1L-HER2-TOGA
 plan_track: aggressive
 
 applicable_to:
+  # An explicit negative target result withholds this option.
+  excluded_profile_values:
+    biomarkers.BIO-HER2-SOLID: [negative, Negative]
+    findings.her2_status: [negative, Negative]
   disease_id: DIS-GASTRIC
   line_of_therapy: 1
   stage_requirements: ["Stage IV (metastatic)", "Unresectable locally advanced"]

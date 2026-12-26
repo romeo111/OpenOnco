@@ -2,6 +2,9 @@ id: IND-NSCLC-2L-BRAF-V600E-DAB-TRAM
 plan_track: standard
 
 applicable_to:
+  # An explicit negative target result withholds this option.
+  excluded_profile_values:
+    biomarkers.BIO-BRAF-V600E: [negative, Negative, not_detected, wild_type, wildtype]
   disease_id: DIS-NSCLC
   molecular_subtype: BRAF_V600E
   stage_stratum: STAGE_IV_METASTATIC
