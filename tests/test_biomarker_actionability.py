@@ -84,11 +84,18 @@ def test_all_bma_cells_load_clean(bma_records):
 
 
 def test_all_bma_cells_have_valid_escat_tier(bma_records):
-    """Every cell's escat_tier is in the canonical ESMO ESCAT set."""
+    """Every cell's escat_tier is in the canonical ESMO ESCAT set.
+
+    A cell without a tier has to say that it waits for clinical review."""
     bad = [
         (path.name, raw.get("escat_tier"))
         for path, raw in bma_records
         if raw.get("escat_tier") not in VALID_ESCAT
+        and not (
+            "escat_tier" not in raw
+            and raw.get("escat_applicability") == "review_required"
+            and raw.get("actionability_review_required") is True
+        )
     ]
     assert not bad, f"Cells with invalid escat_tier: {bad}"
 

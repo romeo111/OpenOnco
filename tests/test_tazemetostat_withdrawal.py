@@ -64,3 +64,19 @@ def test_every_record_using_tazemetostat_is_withheld():
             assert ind.get("planning_status") == "withheld", ind["id"]
     drug = yaml.safe_load((KB / "drugs/tazemetostat.yaml").read_text(encoding="utf-8"))
     assert drug["regulatory_status"]["fda"]["approved"] is False
+
+
+def test_no_actionability_tier_rests_on_the_withdrawn_drug():
+    for path in (KB / "biomarker_actionability").glob("*.yaml"):
+        text = path.read_text(encoding="utf-8")
+        if not text.count("WITHDRAWN. Tazemetostat"):
+            continue
+        record = yaml.safe_load(text)
+        assert "escat_tier" not in record, record["id"]
+        assert record["actionability_review_required"] is True
+
+
+def test_epithelioid_sarcoma_reason_names_who_decides():
+    result = generate_plan(_profile("auto_epithelioid_sarcoma.json"), kb_root=KB)
+    reason = result.plan.knowledge_base_state["planning_withholding_reason"]
+    assert "sarcoma team" in reason and "awaiting clinical review" in reason
