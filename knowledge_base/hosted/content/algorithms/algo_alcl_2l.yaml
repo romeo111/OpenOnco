@@ -42,14 +42,18 @@ decision_tree:
   - step: 2
     evaluate:
       all_of:
-        - clinician_confirmation:
-            id: CC-ALGO-ALCL-2L-7CD0689C16FE
-            label: "Brentuximab vedotin not used in prior line"
-            legacy_condition: "Brentuximab vedotin not used in prior line"
-        - clinician_confirmation:
-            id: CC-ALGO-ALCL-2L-96C151CAB960
-            label: "No baseline Grade ≥2 peripheral neuropathy"
-            legacy_condition: "No baseline Grade ≥2 peripheral neuropathy"
+        - any_of:
+            - {red_flag: RF-PRIOR-BV-NAIVE}
+            - clinician_confirmation:
+                id: CC-ALGO-ALCL-2L-7CD0689C16FE
+                label: "Brentuximab vedotin not used in prior line"
+                legacy_condition: "Brentuximab vedotin not used in prior line"
+        - any_of:
+            - {finding: "peripheral_neuropathy_grade", threshold: 2, comparator: "<"}
+            - clinician_confirmation:
+                id: CC-ALGO-ALCL-2L-96C151CAB960
+                label: "No baseline Grade ≥2 peripheral neuropathy"
+                legacy_condition: "No baseline Grade ≥2 peripheral neuropathy"
     if_true:
       result: IND-ALCL-2L-BRENTUXIMAB-MONO
     if_false:

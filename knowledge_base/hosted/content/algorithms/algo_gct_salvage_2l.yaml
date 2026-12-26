@@ -95,18 +95,24 @@ decision_tree:
 - step: 4
   evaluate:
     all_of:
-    - clinician_confirmation:
-        id: CC-ALGO-GCT-SALVAGE-2L-7D8F3BCD92EE
-        label: "ECOG PS 0-1"
-        legacy_condition: "ECOG PS 0-1"
-    - clinician_confirmation:
-        id: CC-ALGO-GCT-SALVAGE-2L-0B9F248FDFDC
-        label: "LVEF ≥45%"
-        legacy_condition: "LVEF ≥45%"
-    - clinician_confirmation:
-        id: CC-ALGO-GCT-SALVAGE-2L-3CA8DD7A402F
-        label: "CrCl ≥30 mL/min"
-        legacy_condition: "CrCl ≥30 mL/min"
+    - any_of:
+        - {red_flag: RF-FITNESS-ECOG-FIT}
+        - clinician_confirmation:
+            id: CC-ALGO-GCT-SALVAGE-2L-7D8F3BCD92EE
+            label: "ECOG PS 0-1"
+            legacy_condition: "ECOG PS 0-1"
+    - any_of:
+        - {finding: "lvef_percent", threshold: 45, comparator: ">="}
+        - clinician_confirmation:
+            id: CC-ALGO-GCT-SALVAGE-2L-0B9F248FDFDC
+            label: "LVEF ≥45%"
+            legacy_condition: "LVEF ≥45%"
+    - any_of:
+        - {finding: "creatinine_clearance_ml_min", threshold: 30, comparator: ">="}
+        - clinician_confirmation:
+            id: CC-ALGO-GCT-SALVAGE-2L-3CA8DD7A402F
+            label: "CrCl ≥30 mL/min"
+            legacy_condition: "CrCl ≥30 mL/min"
     - clinician_confirmation:
         id: CC-ALGO-GCT-SALVAGE-2L-AA557BEC887A
         label: "ASCT-capable center accessible"

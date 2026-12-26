@@ -55,10 +55,12 @@ decision_tree:
 - step: 2
   evaluate:
     all_of:
-    - clinician_confirmation:
-        id: CC-ALGO-FL-2L-40F8607D555B
-        label: "≥2 prior systemic lines"
-        legacy_condition: "≥2 prior systemic lines"
+    - any_of:
+        - {finding: "prior_lines", threshold: 2, comparator: ">="}
+        - clinician_confirmation:
+            id: CC-ALGO-FL-2L-40F8607D555B
+            label: "≥2 prior systemic lines"
+            legacy_condition: "≥2 prior systemic lines"
     - red_flag: RF-FITNESS-ECOG-FIT
     - red_flag: RF-CAR-T-ELIGIBLE
     - condition: Age 18-75

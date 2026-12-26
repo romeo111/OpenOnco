@@ -131,6 +131,7 @@ decision_tree:
   - step: 5
     evaluate:
       any_of:
+        - {finding: "visceral_metastases_present", value: true}
         - clinician_confirmation:
             id: CC-ALGO-PROSTATE-MCRPC-2L-A1FEDAA7C89E
             label: "Visceral metastases present (liver, lung, brain, or peritoneal mets)"
@@ -158,10 +159,12 @@ decision_tree:
             id: CC-ALGO-PROSTATE-MCRPC-2L-E223ADA0A324
             label: "Symptomatic bone metastases (bone pain or prior SSE)"
             legacy_condition: "Symptomatic bone metastases (bone pain or prior SSE)"
-        - clinician_confirmation:
-            id: CC-ALGO-PROSTATE-MCRPC-2L-2819AEB5AB6E
-            label: "ECOG PS 0-2"
-            legacy_condition: "ECOG PS 0-2"
+        - any_of:
+            - {finding: "ecog", threshold: 2, comparator: "<="}
+            - clinician_confirmation:
+                id: CC-ALGO-PROSTATE-MCRPC-2L-2819AEB5AB6E
+                label: "ECOG PS 0-2"
+                legacy_condition: "ECOG PS 0-2"
         - clinician_confirmation:
             id: CC-ALGO-PROSTATE-MCRPC-2L-13804BEB3B0A
             label: "No concurrent novel ARPI planned (ERA 223 fracture harm)"

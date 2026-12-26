@@ -90,10 +90,12 @@ decision_tree:
   - step: 4
     evaluate:
       all_of:
-        - clinician_confirmation:
-            id: CC-ALGO-MESOTHELIOMA-1L-279292E9C2DB
-            label: "No active autoimmune disease requiring systemic treatment"
-            legacy_condition: "No active autoimmune disease requiring systemic treatment"
+        - any_of:
+            - {finding: "active_autoimmune_disease", value: false}
+            - clinician_confirmation:
+                id: CC-ALGO-MESOTHELIOMA-1L-279292E9C2DB
+                label: "No active autoimmune disease requiring systemic treatment"
+                legacy_condition: "No active autoimmune disease requiring systemic treatment"
         - clinician_confirmation:
             id: CC-ALGO-MESOTHELIOMA-1L-464F88C26025
             label: "No solid organ transplant"

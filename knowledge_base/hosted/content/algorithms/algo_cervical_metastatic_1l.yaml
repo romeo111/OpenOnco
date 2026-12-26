@@ -72,14 +72,18 @@ decision_tree:
             id: CC-ALGO-CERVICAL-METASTATIC-1L-E35DC7D01791
             label: "No active uncontrolled hemorrhage"
             legacy_condition: "No active uncontrolled hemorrhage"
-        - clinician_confirmation:
-            id: CC-ALGO-CERVICAL-METASTATIC-1L-AA5757A5A753
-            label: "Blood pressure controlled (< 150/100)"
-            legacy_condition: "Blood pressure controlled (< 150/100)"
-        - clinician_confirmation:
-            id: CC-ALGO-CERVICAL-METASTATIC-1L-273C806292C2
-            label: "Urine protein < 2 g/24h (UPCR < 2)"
-            legacy_condition: "Urine protein < 2 g/24h (UPCR < 2)"
+        - any_of:
+            - {finding: "uncontrolled_hypertension", value: false}
+            - clinician_confirmation:
+                id: CC-ALGO-CERVICAL-METASTATIC-1L-AA5757A5A753
+                label: "Blood pressure controlled (< 150/100)"
+                legacy_condition: "Blood pressure controlled (< 150/100)"
+        - any_of:
+            - {finding: "proteinuria_uncontrolled", value: false}
+            - clinician_confirmation:
+                id: CC-ALGO-CERVICAL-METASTATIC-1L-273C806292C2
+                label: "Urine protein < 2 g/24h (UPCR < 2)"
+                legacy_condition: "Urine protein < 2 g/24h (UPCR < 2)"
         - clinician_confirmation:
             id: CC-ALGO-CERVICAL-METASTATIC-1L-A43F70D4FFE1
             label: "No therapeutic anticoagulation with active hemorrhagic risk"

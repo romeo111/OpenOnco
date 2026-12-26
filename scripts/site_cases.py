@@ -6884,10 +6884,10 @@ CASES: list[CaseEntry] = [
         case_id="bma-bma-kit-d816v-gist",
         file="bma_bma_kit_d816v_gist.json",
         label_ua="DIS-GIST · BIO-KIT (ESCAT IIA)",
-        summary_ua="Синтетичний профіль: BIO-KIT (D816V (activation loop, exon 17 — rare in GIST primary; seco). ESCAT IIA. Engine: 1 tracks. Не для клінічних рішень.",
+        summary_ua="Синтетичний профіль: BIO-KIT (D816V (activation loop, exon 17 — rare in GIST primary; seco). ESCAT IIA. Engine: 2 tracks. Не для клінічних рішень.",
         badge="Molecular example", badge_class="bdg-plan", category="solid",
         label_en="DIS-GIST · BIO-KIT (ESCAT IIA)",
-        summary_en="Synthetic profile: BIO-KIT (D816V (activation loop, exon 17 — rare in GIST primary; seco). ESCAT IIA. Engine: 1 tracks. Not for clinical decisions.",
+        summary_en="Synthetic profile: BIO-KIT (D816V (activation loop, exon 17 — rare in GIST primary; seco). ESCAT IIA. Engine: 2 tracks. Not for clinical decisions.",
         quality_tier="molecular", scenario_type="molecular",
     ),
     CaseEntry(
