@@ -304,3 +304,11 @@ def test_row_unknown_component_does_not_promote_track_status():
     row = _row_for_track(_track("standard", "REG-AB", ["DRUG-A", "DRUG-B"]), entities)
     assert row.registered_in_ua is None
     assert row.reimbursed_nszu is None
+
+
+def test_row_positive_reimbursement_without_known_registration_is_unknown():
+    for registration in (None, False):
+        entities = _make_entities([_drug("DRUG-A", registered=registration, reimbursed=True)])
+        row = _row_for_track(_track("standard", "REG-A", ["DRUG-A"]), entities)
+        assert row.registered_in_ua is registration
+        assert row.reimbursed_nszu is None

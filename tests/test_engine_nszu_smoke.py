@@ -269,3 +269,21 @@ def test_negative_snapshot_observation_stays_unknown():
         UkraineRegistration(registered=False, registration_evidence=evidence)
     with pytest.raises(ValidationError):
         UkraineRegistration(registered=True, registration_evidence={**evidence, "disposition": "confirmed", "accessed_on": "nonsense"})
+
+
+def test_positive_reimbursement_requires_verified_registration_for_summary():
+    from knowledge_base.engine._nszu import effective_ua_value
+    from knowledge_base.schemas.base import UkraineRegistration
+
+    evidence = {"source_url": "https://example.invalid/formulary/fixture",
+                "accessed_on": "2026-04-27", "locator": "synthetic match",
+                "disposition": "confirmed"}
+    for registration in (None, False):
+        record = UkraineRegistration(registered=registration, reimbursed_nszu=True,
+                                     reimbursement_evidence=evidence).model_dump()
+        assert record["reimbursed_nszu"] is True  # Preserve independent observation.
+        assert effective_ua_value(record, "reimbursed_nszu") is None
+        assert lookup_nszu_status({"regulatory_status": {"ukraine_registration": record}}, "DIS-FOO").status == "unknown"
+    record = UkraineRegistration(registered=True, registration_evidence=evidence,
+                                 reimbursed_nszu=True, reimbursement_evidence=evidence).model_dump()
+    assert effective_ua_value(record, "reimbursed_nszu") is True

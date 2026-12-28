@@ -271,6 +271,10 @@ def effective_ua_value(ua_reg: dict, field: Literal["registered", "reimbursed_ns
     value = ua_reg.get(field)
     if type(value) is not bool:
         return None
+    # A positive reimbursement observation is not an affirmative coverage
+    # finding unless registration is also supported. Keep raw evidence intact.
+    if field == "reimbursed_nszu" and value is True and effective_ua_value(ua_reg, "registered") is not True:
+        return None
     key = "registration_evidence" if field == "registered" else "reimbursement_evidence"
     observation = ua_reg.get(key)
     if observation is not None:
