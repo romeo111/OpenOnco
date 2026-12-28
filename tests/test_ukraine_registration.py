@@ -15,8 +15,10 @@ code that would reintroduce that coupling.
 
 from __future__ import annotations
 
+import re
+from collections.abc import Iterable
+from datetime import UTC, date, datetime
 from pathlib import Path
-from typing import Iterable
 
 import pytest
 import yaml
@@ -24,66 +26,26 @@ import yaml
 from knowledge_base.engine._nszu import NszuBadge, lookup_nszu_status
 from knowledge_base.validation.loader import load_content
 
-
 REPO_ROOT = Path(__file__).parent.parent
 KB_ROOT = REPO_ROOT / "knowledge_base" / "hosted" / "content"
 DRUGS_DIR = KB_ROOT / "drugs"
 
-# CSD-2 stamp date — every drug touched in CSD-2 must carry this exact
-# string in its `last_verified` field.
-EXPECTED_LAST_VERIFIED = "2026-04-27"
+# Freeze the audited cohort, not the size of the growing catalog. This
+# manifest is the original point-in-time audit's list (73 + 52 + 42 IDs).
+CSD2_COHORT_MANIFEST = REPO_ROOT / "docs/plans/archive/csd_2_categorization.md"
+CSD2_AUDIT_DATE = date(2026, 4, 27)
 
-# Drugs added after CSD-2 carry their own verification date and are
-# exempt from the point-in-time CSD-2 stamp check. Add a drug ID here
-# when it lands in master with a `last_verified` newer than 2026-04-27.
-_POST_CSD2_DRUGS: frozenset[str] = frozenset({
-    # Tier-1 biomarker expansion (PR #166, last_verified=2026-04-30)
-    "DRUG-ENASIDENIB",
-    "DRUG-PEMIGATINIB",
-    "DRUG-REVUMENIB",
-    "DRUG-ZOLBETUXIMAB",
-    # Post-CSD2 additions (W5c/W0 wave, 2026-05): novel targeted agents,
-    # bispecifics, and supportive drugs added during heme/solid-tumour
-    # algorithm expansion; carry their own verification dates.
-    "DRUG-CABAZITAXEL",
-    "DRUG-DATOPOTAMAB-DERUXTECAN",
-    "DRUG-BEMARITUZUMAB",
-    "DRUG-IVOSIDENIB",
-    "DRUG-LIPOSOMAL-IRINOTECAN",
-    "DRUG-PAZOPANIB",
-    "DRUG-TARLATAMAB",
-    "DRUG-ZANIDATAMAB",
-    "DRUG-ELRANATAMAB",
-    "DRUG-ENSARTINIB",
-    "DRUG-EPCORITAMAB",
-    "DRUG-ERDAFITINIB",
-    "DRUG-FUTIBATINIB",
-    "DRUG-GLOFITAMAB",
-    "DRUG-IDECABTAGENE-VICLEUCEL",
-    "DRUG-INAVOLISIB",
-    "DRUG-INFIGRATINIB",
-    "DRUG-LANREOTIDE",
-    "DRUG-LURBINECTEDIN",
-    "DRUG-MAGROLIMAB",
-    "DRUG-MESNA",
-    "DRUG-MITOMYCIN-C",
-    "DRUG-NAL-IRI",
-    "DRUG-OLUTASIDENIB",
-    "DRUG-PATRITUMAB-DERUXTECAN",
-    "DRUG-RETIFANLIMAB",
-    "DRUG-RIPRETINIB",
-    "DRUG-SUNITINIB",
-    "DRUG-TALQUETAMAB",
-    "DRUG-TISOTUMAB-VEDOTIN",
-    "DRUG-ZENOCUTUZUMAB",
-    # W5c/W5d wave (2026-05): hedgehog inhibitors, CSF1R inhibitor, and mTOR
-    # inhibitor updated during solid-tumour expansion; carry 2026-05-04/09 dates.
-    "DRUG-LOMUSTINE",
-    "DRUG-PEXIDARTINIB",
-    "DRUG-SIROLIMUS",
-    "DRUG-SONIDEGIB",
-    "DRUG-VISMODEGIB",
-})
+
+@pytest.fixture(scope="module")
+def csd2_drug_yamls(drug_yamls):
+    ids = re.findall(r"^- (DRUG-[A-Z0-9-]+)\s*$",
+                     CSD2_COHORT_MANIFEST.read_text(encoding="utf-8"), re.MULTILINE)
+    assert len(ids) == len(set(ids)) == 167, "Historical CSD-2 manifest drift"
+    cohort = [row for row in drug_yamls if row[1].get("id") in set(ids)]
+    assert len(cohort) == 167, "Missing or duplicate audited CSD-2 drug IDs"
+    assert {row[1]["id"] for row in cohort} == set(ids)
+    return cohort
+
 
 # Pathway keywords that satisfy the "unregistered drug must mention an
 # access route" rule. Mix of EN + UA — clinicians authored notes in
@@ -192,22 +154,32 @@ def test_all_drugs_have_reimbursed_nszu_set(drug_yamls):
     assert not failures, "Drugs with non-bool `reimbursed_nszu`:\n  " + "\n  ".join(failures)
 
 
-def test_all_drugs_have_last_verified_2026_04_27(drug_yamls):
-    """Every drug touched by CSD-2 must carry the stamp date verbatim.
-    A different date (incl. an earlier 2026-04-25/26 from pre-CSD-2)
-    fails — the verification batch was point-in-time. Drugs added after
-    CSD-2 are exempt via _POST_CSD2_DRUGS."""
-    failures: list[str] = []
+def test_csd2_cohort_retains_verification_stamp(csd2_drug_yamls):
+    """Retain the historical cohort's date guard; never apply its exact date
+    to drugs added later. A future CSD-2 refresh must deliberately update
+    this historical checkpoint with the corresponding audit record."""
+    failures = [
+        f"{drug.get('id', path)}: last_verified={_ua_block(drug).get('last_verified')!r}"
+        for path, drug, _raw in csd2_drug_yamls
+        if _ua_block(drug).get("last_verified") != CSD2_AUDIT_DATE.isoformat()
+    ]
+    assert not failures, "CSD-2 cohort stamp changed:\n  " + "\n  ".join(failures)
+
+
+def test_all_drugs_have_valid_verification_date(drug_yamls):
+    """Keep missing, malformed and future timestamps visible; accept later
+    dates rather than forcing every new record to use the old audit date.
+    This checks recorded metadata, not actual source verification."""
+    failures = []
     for path, drug, _raw in drug_yamls:
-        if drug.get("id") in _POST_CSD2_DRUGS:
-            continue
-        ua = _ua_block(drug)
-        lv = ua.get("last_verified")
-        if lv != EXPECTED_LAST_VERIFIED:
-            failures.append(f"{drug.get('id', path)}: last_verified={lv!r}")
-    assert not failures, (
-        f"Drugs missing last_verified={EXPECTED_LAST_VERIFIED!r}:\n  " + "\n  ".join(failures)
-    )
+        value = _ua_block(drug).get("last_verified")
+        try:
+            stamp = date.fromisoformat(value)
+            if value != stamp.isoformat() or not CSD2_AUDIT_DATE <= stamp <= datetime.now(UTC).date():
+                raise ValueError("noncanonical or out-of-range date")
+        except (TypeError, ValueError):
+            failures.append(f"{drug.get('id', path)}: last_verified={value!r}")
+    assert not failures, "Missing/invalid verification dates:\n  " + "\n  ".join(failures)
 
 
 def test_no_placeholder_strings_remain(drug_yamls):
@@ -452,29 +424,34 @@ def test_total_drug_count_167(drug_yamls):
     )
 
 
-def test_at_least_65_percent_drugs_registered(drug_yamls):
-    """Sanity check on the registration distribution — original CSD-2
-    baseline was ~74% on a 167-drug corpus, but post-CSD-7B/9 expansions
-    (now ≥216 drugs) added new agents (CAR-T, bispecifics, niche TKIs)
-    that legitimately are not registered in Ukraine. Floor lowered from
-    65% to 60% for W5c/W0 wave expansion: novel targeted agents/bispecifics
-    added in 2026-05 are legitimately unregistered in Ukraine."""
-    counts = _count_states(drug_yamls)
-    pct = 100.0 * counts["registered"] / counts["total"]
-    assert pct >= 60.0, (
-        f"Only {counts['registered']}/{counts['total']} ({pct:.1f}%) drugs registered — "
-        "expected ≥60%"
+def test_csd2_cohort_registration_baseline(csd2_drug_yamls):
+    """Protect the 123 registered records reported by the original cohort
+    audit; new agents cannot dilute this checkpoint."""
+    counts = _count_states(csd2_drug_yamls)
+    assert counts["registered"] >= 123, (
+        f"CSD-2 registered records: {counts['registered']}/167; expected ≥123 "
+        "(document any source-grounded baseline change)"
     )
 
 
-def test_at_least_60_percent_drugs_reimbursed(drug_yamls):
-    """Sanity check on the reimbursement distribution — actual is ~65%
-    after CSD-2. Floor lowered from 60% to 50% for W5c/W0 wave expansion:
-    novel targeted agents/bispecifics added in 2026-05 are legitimately
-    not reimbursed by NSZU."""
-    counts = _count_states(drug_yamls)
-    pct = 100.0 * counts["reimbursed"] / counts["total"]
-    assert pct >= 50.0, (
-        f"Only {counts['reimbursed']}/{counts['total']} ({pct:.1f}%) drugs reimbursed — "
-        "expected ≥50%"
+def test_csd2_cohort_reimbursement_baseline(csd2_drug_yamls):
+    """Protect the original 108 reimbursed records, independent of how many
+    new therapies are added. The historical completion report is not a
+    current reimbursement-rate estimate."""
+    counts = _count_states(csd2_drug_yamls)
+    assert counts["reimbursed"] >= 108, (
+        f"CSD-2 reimbursed records: {counts['reimbursed']}/167; expected ≥108 "
+        "(document any source-grounded baseline change)"
     )
+
+
+def test_reimbursed_drugs_are_registered(drug_yamls):
+    """All current records, not just the historical cohort, must be
+    internally consistent. Do not inflate reimbursement to meet quotas."""
+    failures = [
+        drug.get("id", path)
+        for path, drug, _raw in drug_yamls
+        if _ua_block(drug).get("reimbursed_nszu") is True
+        and _ua_block(drug).get("registered") is not True
+    ]
+    assert not failures, "Reimbursed without registration:\n  " + "\n  ".join(failures)

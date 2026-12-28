@@ -11086,7 +11086,11 @@ def render_about(stats, *, target_lang: str = "en") -> str:
             ("Auditable automation", "Rules, sources and rendered reasoning are visible instead of hidden behind a black box."),
         ]
         stats_h = "Current public corpus"
-        release_note = f"Current public build: v{OPENONCO_VERSION}, released {OPENONCO_RELEASE_DATE}."
+        release_note = (
+            f"Current public build: v{OPENONCO_VERSION}, released {OPENONCO_RELEASE_DATE}."
+            if OPENONCO_RELEASE_DATE is not None
+            else f"Development snapshot: v{OPENONCO_VERSION}. Not a tagged release."
+        )
         footer = "Informational tool for clinicians, requiring qualified clinician review (CHARTER §11 + §15)."
         stat_labels = {
             "diseases": "diseases",
@@ -11133,7 +11137,11 @@ def render_about(stats, *, target_lang: str = "en") -> str:
             ("Приватність за задумом", "У публічному сайті немає реальних історій хвороби; приклади створено зі синтетичних, знеособлених даних."),
         ]
         stats_h = "Результат, який уже можна перевірити"
-        release_note = f"Поточна публічна збірка: v{OPENONCO_VERSION}. Дані та правила версіонуються; дата релізу — {OPENONCO_RELEASE_DATE}."
+        release_note = (
+            f"Поточна публічна збірка: v{OPENONCO_VERSION}. Дані та правила версіонуються; дата релізу — {OPENONCO_RELEASE_DATE}."
+            if OPENONCO_RELEASE_DATE is not None
+            else f"Збірка в розробці: v{OPENONCO_VERSION}. Це не тегований реліз."
+        )
         footer = "Це інформаційний інструмент для лікаря, що потребує перегляду кваліфікованим лікарем (CHARTER §11 + §15)."
         stat_labels = {
             "diseases": "хвороб",

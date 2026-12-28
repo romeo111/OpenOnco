@@ -31,8 +31,11 @@ category: high-risk-biology
 
 relevant_diseases:
   - DIS-PDAC
-shifts_algorithm:
-  - ALGO-PDAC-METASTATIC-1L
+# This aggregate finding has no reciprocal decision-tree step in the
+# current PDAC metastatic 1L algorithm. Keep the trigger and severity for
+# the existing alert/MDT handling, but do not claim an implemented route.
+# Marker-specific routing would require separate, source-grounded gates.
+shifts_algorithm: []
 
 sources: [SRC-NCCN-PANCREATIC-2025, SRC-ESMO-PANCREATIC-2024]
 last_reviewed: "2026-04-26"

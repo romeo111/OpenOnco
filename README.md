@@ -57,7 +57,7 @@ Measured on **2026-10-10** with `python -m knowledge_base.stats --format json`:
 | Drugs | 321 | Biomarkers | 257 |
 | Red flags | 671 | Sources | 542 |
 
-These are entity counts, not independently validated treatment pathways. The published wiki index can differ because it is a separately generated snapshot. Check [live coverage](https://openonco.info/diseases.html) and each entity's provenance and review status. The latest tagged software release is [v0.1.3](https://github.com/romeo111/OpenOnco/releases/tag/v0.1.3); the website also includes subsequent changes from `master`.
+These are entity counts, not independently validated treatment pathways. The published wiki index can differ because it is a separately generated snapshot. Check [live coverage](https://openonco.info/diseases.html) and each entity's provenance and review status. The source version is **v0.2.0.dev0**, a development snapshot, not a tagged release. See [tagged software releases](https://github.com/romeo111/OpenOnco/releases) for published snapshots; the website also includes subsequent changes from `master`.
 
 ## Run locally
 
