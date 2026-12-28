@@ -22,6 +22,8 @@ from typing import Optional
 
 from knowledge_base.schemas import AccessMatrix, AccessMatrixRow, PlanTrack
 
+from ._nszu import effective_ua_value
+
 
 _STALE_THRESHOLD_DAYS = 180
 
@@ -37,12 +39,12 @@ def _parse_iso_date(s: Optional[str]) -> Optional[date]:
 
 
 def _aggregate_bool(values: list[Optional[bool]]) -> Optional[bool]:
-    """Return True if all True; False if any False; None if no signal at all.
-    Mixed True+None → False (one drug confirmed unregistered tilts the row)."""
-    seen = [v for v in values if v is not None]
-    if not seen:
+    """False if any confirmed False; True only if every component is True."""
+    if any(v is False for v in values):
+        return False
+    if not values or any(v is None for v in values):
         return None
-    return all(seen)
+    return True
 
 
 def _sum_optional(values: list[Optional[float]]) -> Optional[float]:
@@ -123,8 +125,10 @@ def _row_for_track(
     drugs = [_resolve(entities, did) for did in drug_ids]
     regs = [_drug_ukraine_reg(d) for d in drugs]
 
-    registered = _aggregate_bool([r.get("registered") if r else None for r in regs])
-    reimbursed = _aggregate_bool([r.get("reimbursed_nszu") if r else None for r in regs])
+    registered_values = [effective_ua_value(r, "registered") for r in regs]
+    reimbursed_values = [effective_ua_value(r, "reimbursed_nszu") for r in regs]
+    registered = _aggregate_bool(registered_values)
+    reimbursed = _aggregate_bool(reimbursed_values)
 
     self_pay_min = _sum_optional([
         ((r.get("cost_uah_self_pay") or {}).get("min")) for r in regs
@@ -158,12 +162,12 @@ def _row_for_track(
 
     notes: list[str] = []
     if registered is False:
-        n_unreg = sum(1 for r in regs if r.get("registered") is False)
+        n_unreg = sum(1 for v in registered_values if v is False)
         notes.append(
             f"{n_unreg}/{len(drug_ids)} component drug(s) not registered in Ukraine"
         )
     if reimbursed is False:
-        n_unreimb = sum(1 for r in regs if r.get("reimbursed_nszu") is False)
+        n_unreimb = sum(1 for v in reimbursed_values if v is False)
         notes.append(
             f"{n_unreimb}/{len(drug_ids)} component drug(s) not on НСЗУ formulary"
         )

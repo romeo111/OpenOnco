@@ -4,10 +4,11 @@ Aligned with specs/KNOWLEDGE_SCHEMA_SPECIFICATION.md and
 specs/SOURCE_INGESTION_SPEC.md §3.
 """
 
+from datetime import UTC, date, datetime
 from enum import Enum
 from typing import Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator, model_validator
 
 
 # ── Enums ─────────────────────────────────────────────────────────────────────
@@ -297,6 +298,24 @@ class CostRange(Base):
     notes: Optional[str] = None
 
 
+class UkraineStatusEvidence(Base):
+    """A scoped and dated registration or funding observation. No-match
+    in a snapshot does not prove regulatory absence."""
+
+    source_url: str = Field(pattern=r"^https?://[^\s/]+(?:/[^\s]*)?$")
+    accessed_on: str
+    locator: str = Field(min_length=1)
+    disposition: Literal["confirmed", "no-match", "inconclusive"]
+
+    @field_validator("accessed_on")
+    @classmethod
+    def _canonical_date(cls, value: str) -> str:
+        stamp = date.fromisoformat(value)
+        if value != stamp.isoformat() or stamp > datetime.now(UTC).date():
+            raise ValueError("expected a canonical non-future ISO observation date")
+        return value
+
+
 class UkraineRegistration(Base):
     """Reused across Drug and Regimen per KNOWLEDGE_SCHEMA_SPECIFICATION §5.1 / §6.1.
 
@@ -306,18 +325,31 @@ class UkraineRegistration(Base):
     signal (plan §0 invariant, enforced by
     `tests/test_plan_invariant_ua_availability.py`).
 
-    `last_verified` covers the registered/reimbursed flags; `cost_last_updated`
+    Null means unknown, not false. Observations are independent; legacy
+    `last_verified` applies jointly to both known flags. `cost_last_updated`
     is independent and triggers a "stale orientation" warning at >180 days
     per plan §6.4.
     """
 
-    registered: bool = False
+    registered: Optional[StrictBool] = None
     registration_number: Optional[str] = None
-    reimbursed_nszu: bool = False
+    reimbursed_nszu: Optional[StrictBool] = None
+    registration_evidence: Optional[UkraineStatusEvidence] = None
+    reimbursement_evidence: Optional[UkraineStatusEvidence] = None
     reimbursement_indications: list[str] = Field(default_factory=list)
     typical_cost_per_cycle_uah: Optional[float] = None  # legacy point estimate; prefer CostRange below
     last_verified: Optional[str] = None
     notes: Optional[str] = None
+
+    @model_validator(mode="after")
+    def _consistent_observations(self):
+        for value, observation in (
+            (self.registered, self.registration_evidence),
+            (self.reimbursed_nszu, self.reimbursement_evidence),
+        ):
+            if observation is not None and (observation.disposition == "confirmed") != (value is not None):
+                raise ValueError("confirmed evidence requires known status; no-match/inconclusive requires null")
+        return self
 
     # Cost orientation (plan §2.2). Both Optional; absence renders as
     # placeholder "₴-? — funding pathway needed" rather than a fake number.

@@ -646,6 +646,7 @@ a.rf-id:hover, .rf-id-link:hover {
 .nszu-partial { background: #fff3cd; color: #856404; }
 .nszu-oop { background: #ffe5cc; color: #804000; }
 .nszu-not-registered { background: #f8d7da; color: #721c24; }
+.nszu-unknown, .nszu-reimbursement-unknown { background: #e5e7eb; color: #374151; }
 
 /* ── Sign-off badges (CHARTER §6.1) ──────────────────────────────
    Surfaces Clinical Co-Lead approval state on each track in the
@@ -808,6 +809,7 @@ PATIENT_MODE_CSS = """
 .patient-nszu-partial { background: #fff3cd; color: #856404; }
 .patient-nszu-oop { background: #ffe5cc; color: #804000; }
 .patient-nszu-not-registered { background: #f8d7da; color: #721c24; }
+.patient-nszu-unknown, .patient-nszu-reimbursement-unknown { background: #e5e7eb; color: #374151; }
 
 .drug-explanation {
   background: #f8fafc;

@@ -23,7 +23,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from knowledge_base.engine._nszu import NszuBadge, lookup_nszu_status
+from knowledge_base.engine._nszu import NszuBadge, effective_ua_value, lookup_nszu_status
 from knowledge_base.validation.loader import load_content
 
 REPO_ROOT = Path(__file__).parent.parent
@@ -127,31 +127,21 @@ def _has_pathway_keyword(text: str) -> bool:
 # ───────────────────────────────────────────────────────────────────────
 
 
-def test_all_drugs_have_registered_set(drug_yamls):
-    """Every drug must declare `registered` as an explicit bool — no
-    `None`, no missing key, no string. Pydantic would coerce missing →
-    False on load, but at the YAML layer we want the value to be
-    deliberately authored."""
-    failures: list[str] = []
+@pytest.mark.parametrize("field,key", [
+    ("registered", "registration_evidence"),
+    ("reimbursed_nszu", "reimbursement_evidence"),
+])
+def test_all_drugs_have_explicit_regulatory_state(drug_yamls, field, key):
+    """Unknown status must be explicit, scoped, and never silently derived."""
+    failures = []
     for path, drug, _raw in drug_yamls:
         ua = _ua_block(drug)
-        val = ua.get("registered")
-        if not isinstance(val, bool):
-            failures.append(f"{drug.get('id', path)}: registered={val!r} (type {type(val).__name__})")
-    assert not failures, "Drugs with non-bool `registered`:\n  " + "\n  ".join(failures)
-
-
-def test_all_drugs_have_reimbursed_nszu_set(drug_yamls):
-    """Every drug must declare `reimbursed_nszu` as an explicit bool.
-    Pre-CSD-2 baseline had 3 drugs with the key absent — this guards the
-    fix."""
-    failures: list[str] = []
-    for path, drug, _raw in drug_yamls:
-        ua = _ua_block(drug)
-        val = ua.get("reimbursed_nszu")
-        if not isinstance(val, bool):
-            failures.append(f"{drug.get('id', path)}: reimbursed_nszu={val!r} (type {type(val).__name__})")
-    assert not failures, "Drugs with non-bool `reimbursed_nszu`:\n  " + "\n  ".join(failures)
+        value = ua.get(field)
+        if field not in ua or (value is not None and type(value) is not bool):
+            failures.append(f"{drug.get('id', path)}: absent/invalid {field}={value!r}")
+        elif value is None and (key not in ua or not str(ua.get("notes") or "").strip()):
+            failures.append(f"{drug.get('id', path)}: unknown {field} needs evidence slot and notes")
+    assert not failures, "Invalid regulatory status:\n  " + "\n  ".join(failures)
 
 
 def test_csd2_cohort_retains_verification_stamp(csd2_drug_yamls):
@@ -167,19 +157,24 @@ def test_csd2_cohort_retains_verification_stamp(csd2_drug_yamls):
 
 
 def test_all_drugs_have_valid_verification_date(drug_yamls):
-    """Keep missing, malformed and future timestamps visible; accept later
-    dates rather than forcing every new record to use the old audit date.
-    This checks recorded metadata, not actual source verification."""
+    """Each known claim requires independent evidence or a historical joint date."""
     failures = []
     for path, drug, _raw in drug_yamls:
-        value = _ua_block(drug).get("last_verified")
-        try:
-            stamp = date.fromisoformat(value)
-            if value != stamp.isoformat() or not CSD2_AUDIT_DATE <= stamp <= datetime.now(UTC).date():
-                raise ValueError("noncanonical or out-of-range date")
-        except (TypeError, ValueError):
-            failures.append(f"{drug.get('id', path)}: last_verified={value!r}")
-    assert not failures, "Missing/invalid verification dates:\n  " + "\n  ".join(failures)
+        ua = _ua_block(drug)
+        for field in ("registered", "reimbursed_nszu"):
+            if ua.get(field) is not None and effective_ua_value(ua, field) is None:
+                failures.append(f"{drug.get('id', path)}: {field} lacks valid evidence/date")
+        if ua.get("last_verified") is not None:
+            value = ua["last_verified"]
+            try:
+                stamp = date.fromisoformat(value)
+                if value != stamp.isoformat() or not CSD2_AUDIT_DATE <= stamp <= datetime.now(UTC).date():
+                    raise ValueError("noncanonical or out-of-range date")
+                if any(ua.get(field) is None for field in ("registered", "reimbursed_nszu")):
+                    raise ValueError("joint date attached to an unknown status")
+            except (TypeError, ValueError):
+                failures.append(f"{drug.get('id', path)}: invalid joint last_verified={value!r}")
+    assert not failures, "Missing/invalid verification evidence:\n  " + "\n  ".join(failures)
 
 
 def test_no_placeholder_strings_remain(drug_yamls):
@@ -219,7 +214,7 @@ def test_unregistered_drugs_have_notes_pathway(drug_yamls):
     failures: list[str] = []
     for path, drug, _raw in drug_yamls:
         ua = _ua_block(drug)
-        if ua.get("registered"):
+        if ua.get("registered") is not False:
             continue
         # Concatenate all candidate fields where a pathway might be authored.
         haystack = " ".join(
@@ -265,7 +260,7 @@ def test_lookup_returns_badge_for_every_drug(kb_entities):
         if drug_id.startswith("DRUG-")
     ]
     assert len(drugs) >= 167, f"Expected ≥167 drug entities (CSD-2 baseline), got {len(drugs)}"
-    valid_statuses = {"covered", "partial", "oop", "not-registered"}
+    valid_statuses = {"covered", "partial", "oop", "not-registered", "unknown", "reimbursement-unknown"}
 
     failures: list[str] = []
     for drug_id, drug_data in drugs:

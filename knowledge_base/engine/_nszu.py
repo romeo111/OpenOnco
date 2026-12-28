@@ -50,12 +50,15 @@ review.
 
 from __future__ import annotations
 
+from datetime import UTC, date, datetime
 from typing import Literal, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
+
+from knowledge_base.schemas.base import UkraineStatusEvidence
 
 
-NszuStatus = Literal["covered", "partial", "oop", "not-registered"]
+NszuStatus = Literal["covered", "partial", "oop", "not-registered", "unknown", "reimbursement-unknown"]
 
 
 class NszuBadge(BaseModel):
@@ -81,6 +84,8 @@ _LABELS_UA: dict[str, str] = {
     "partial": "⚠ НСЗУ — не для цього показання",
     "oop": "⚠ Поза НСЗУ — за свій кошт",
     "not-registered": "✗ Не зареєстровано в UA",
+    "unknown": "Статус реєстрації не підтверджено",
+    "reimbursement-unknown": "Реєстрацію підтверджено; відшкодування не перевірено",
 }
 
 _LABELS_EN: dict[str, str] = {
@@ -88,6 +93,8 @@ _LABELS_EN: dict[str, str] = {
     "partial": "⚠ NSZU — not for this indication",
     "oop": "⚠ Out-of-pocket",
     "not-registered": "✗ Not registered in UA",
+    "unknown": "Registration status not verified",
+    "reimbursement-unknown": "Registration recorded; reimbursement not verified",
 }
 
 
@@ -258,6 +265,30 @@ def _notes_excerpt(notes: Optional[str], max_len: int = 240) -> str:
 # ── Public lookup ────────────────────────────────────────────────────────
 
 
+def effective_ua_value(ua_reg: dict, field: Literal["registered", "reimbursed_nszu"]) -> Optional[bool]:
+    """Use individual scoped observations or the historical joint date.
+    Unverified, missing or malformed metadata cannot imply true or false."""
+    value = ua_reg.get(field)
+    if type(value) is not bool:
+        return None
+    key = "registration_evidence" if field == "registered" else "reimbursement_evidence"
+    observation = ua_reg.get(key)
+    if observation is not None:
+        try:
+            evidence = UkraineStatusEvidence.model_validate(observation)
+        except (ValidationError, TypeError, ValueError):
+            return None
+        return value if evidence.disposition == "confirmed" else None
+    legacy = ua_reg.get("last_verified")
+    try:
+        stamp = date.fromisoformat(legacy)
+        if legacy == stamp.isoformat() and stamp <= datetime.now(UTC).date():
+            return value
+    except (TypeError, ValueError):
+        pass
+    return None
+
+
 def lookup_nszu_status(
     drug_entity: dict,
     patient_disease_id: str,
@@ -268,9 +299,8 @@ def lookup_nszu_status(
 
     `drug_entity` is the dict-shape Drug entity (loader's
     `entities_by_id[drug_id].data` payload, NOT the Pydantic model).
-    Tolerates the entity having no `regulatory_status` block at all —
-    falls through to `not-registered` so the render still produces a
-    badge.
+    Missing or unverified regulatory observations produce an unknown badge;
+    registration and reimbursement remain independent.
 
     `patient_disease_id` : the patient's resolved disease id, e.g.
     `DIS-DLBCL-NOS`. May be empty — in that case the indication match
@@ -285,8 +315,8 @@ def lookup_nszu_status(
     reg_status = (drug_entity or {}).get("regulatory_status") or {}
     ua_reg = reg_status.get("ukraine_registration") or {}
 
-    registered = bool(ua_reg.get("registered"))
-    reimbursed = bool(ua_reg.get("reimbursed_nszu"))
+    registered = effective_ua_value(ua_reg, "registered")
+    reimbursed = effective_ua_value(ua_reg, "reimbursed_nszu")
     indications = list(ua_reg.get("reimbursement_indications") or [])
 
     # Tokens derived from the patient's disease — used only when
@@ -294,10 +324,16 @@ def lookup_nszu_status(
     # matters).
     tokens = _disease_tokens(patient_disease_id, disease_names)
 
-    if not registered:
-        status: NszuStatus = "not-registered"
+    if registered is None:
+        status: NszuStatus = "unknown"
         match: Optional[str] = None
-    elif not reimbursed:
+    elif registered is False:
+        status = "not-registered"
+        match = None
+    elif reimbursed is None:
+        status = "reimbursement-unknown"
+        match = None
+    elif reimbursed is False:
         status = "oop"
         match = None
     else:
@@ -309,7 +345,7 @@ def lookup_nszu_status(
         status=status,
         indication_match=match,
         label=_LABELS_UA[status],
-        notes_excerpt=_notes_excerpt(notes),
+        notes_excerpt=_notes_excerpt(ua_reg.get("notes") or notes),
         matched_against=tokens,
     )
 
@@ -318,6 +354,7 @@ __all__ = [
     "NszuBadge",
     "NszuStatus",
     "lookup_nszu_status",
+    "effective_ua_value",
     "nszu_label",
     "_disease_tokens",
     "_indication_match",

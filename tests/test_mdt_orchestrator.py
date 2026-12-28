@@ -239,7 +239,7 @@ def test_non_reimbursed_drug_creates_drug_availability_question():
     base_regimen = dict(default_track.regimen_data or {})
     base_regimen["ukraine_availability"] = {
         "per_component": {
-            "DRUG-TEST-NONREIMB": {"reimbursed_nszu": False},
+            "DRUG-TEST-NONREIMB": {"reimbursed_nszu": False, "last_verified": "2026-04-27"},
         },
     }
     default_track.regimen_data = base_regimen
