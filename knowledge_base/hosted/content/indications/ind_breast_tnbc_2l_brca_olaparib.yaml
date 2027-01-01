@@ -2,6 +2,9 @@ id: IND-BREAST-TNBC-2L-BRCA-OLAPARIB
 plan_track: standard
 
 applicable_to:
+  # An explicit negative target result withholds this option.
+  excluded_profile_values:
+    biomarkers.BIO-BRCA1-BRCA2-GERMLINE: [negative, Negative, not_detected, wild_type, wildtype]
   disease_id: DIS-BREAST
   receptor_subtype: TNBC
   stage_stratum: METASTATIC

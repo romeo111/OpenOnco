@@ -2,6 +2,9 @@ id: IND-NSCLC-2L-MET-EX14-CAPMATINIB
 plan_track: standard
 
 applicable_to:
+  # An explicit negative target result withholds this option.
+  excluded_profile_values:
+    biomarkers.BIO-MET: [negative, Negative, not_detected, wild_type, wildtype]
   disease_id: DIS-NSCLC
   molecular_subtype: MET_EX14_SKIPPING
   stage_stratum: STAGE_IV_METASTATIC

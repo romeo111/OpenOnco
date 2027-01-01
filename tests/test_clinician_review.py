@@ -24,9 +24,11 @@ def test_packet_contracts_and_scope(packet):
     assert report["clinical_review_status"] == "pending"
     by_id = {case["id"]: case for case in report["cases"]}
     assert len(by_id) == len(scenarios())
-    for name in ("unknown-disease", "unsupported-line", "ecog-4"):
+    for name in ("unknown-disease", "unsupported-line", "ecog-4", "cd20-negative"):
         assert not by_id[name]["tracks"]
-    assert any(i["code"] == "positive_requirement_conflict" for i in by_id["cd20-negative"]["input_findings"])
+    # Rituximab-based routes no longer stand beside a negative CD20 result.
+    assert any("BIO-CD20-IHC" in w for w in by_id["cd20-negative"]["warnings"])
+    assert not any(i["code"] == "positive_requirement_conflict" for c in report["cases"] for i in c["input_findings"])
     assert any(i["code"] == "conflicting_input" for i in by_id["ipi-conflict"]["input_findings"])
     for case in report["cases"]:
         if case["remove"] and case["category"] == "missing data":

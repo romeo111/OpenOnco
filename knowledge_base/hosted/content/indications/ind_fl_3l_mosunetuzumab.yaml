@@ -2,6 +2,11 @@ id: IND-FL-3L-MOSUNETUZUMAB
 plan_track: aggressive
 
 applicable_to:
+  # An explicit negative target result withholds this option.
+  excluded_profile_values:
+    biomarkers.BIO-CD20-IHC: [negative, Negative]
+    findings.cd20_status: [negative, Negative]
+    findings.cd20_ihc_status: [negative, Negative]
   disease_id: DIS-FL
   line_of_therapy: 3
   stage_requirements:

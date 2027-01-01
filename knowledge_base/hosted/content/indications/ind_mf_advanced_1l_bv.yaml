@@ -2,6 +2,9 @@ id: IND-MF-ADVANCED-1L-BV
 plan_track: aggressive  # alternative to mogamulizumab for CD30+ skin-dominant or LCT
 
 applicable_to:
+  # An explicit negative target result withholds this option.
+  excluded_profile_values:
+    biomarkers.BIO-CD30-IHC: [negative, Negative]
   disease_id: DIS-MF-SEZARY
   # line_of_therapy intentionally unset: used by algorithms of different LOTs; algorithm is routing authority.
   stage_requirements: ["IIB", "III", "IVA1", "IVA2", "IVB"]

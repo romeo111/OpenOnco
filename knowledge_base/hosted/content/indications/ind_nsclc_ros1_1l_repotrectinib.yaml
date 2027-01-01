@@ -2,6 +2,9 @@ id: IND-NSCLC-ROS1-1L-REPOTRECTINIB
 plan_track: aggressive
 
 applicable_to:
+  # An explicit negative target result withholds this option.
+  excluded_profile_values:
+    biomarkers.BIO-ROS1-FUSION: [negative, Negative, not_detected, wild_type, wildtype]
   disease_id: DIS-NSCLC
   molecular_subtype: ROS1_REARRANGED
   stage_stratum: STAGE_IV_METASTATIC

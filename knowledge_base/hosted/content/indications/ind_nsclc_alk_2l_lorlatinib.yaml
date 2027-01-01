@@ -2,6 +2,9 @@ id: IND-NSCLC-ALK-2L-LORLATINIB
 plan_track: aggressive
 
 applicable_to:
+  # An explicit negative target result withholds this option.
+  excluded_profile_values:
+    biomarkers.BIO-ALK-FUSION: [negative, Negative, not_detected, wild_type, wildtype]
   disease_id: DIS-NSCLC
   molecular_subtype: ALK_REARRANGED
   stage_stratum: STAGE_IV_METASTATIC

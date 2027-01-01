@@ -1,6 +1,9 @@
 id: IND-MELANOMA-BRAF-METASTATIC-1L-DABRA-TRAME
 plan_track: aggressive
 applicable_to:
+  # An explicit negative target result withholds this option.
+  excluded_profile_values:
+    biomarkers.BIO-BRAF-V600E: [negative, Negative, not_detected, wild_type, wildtype]
   disease_id: DIS-MELANOMA
   molecular_subtype: BRAF_V600
   stage_stratum: STAGE_IV_METASTATIC
