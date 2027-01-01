@@ -4,21 +4,12 @@ applicable_to_line_of_therapy: 2
 purpose: >
   Select 2L Indication for HCV-associated MZL after 1L direct-acting
   antiviral (DAA) ± rituximab. Routing branches on HCV virologic
-  outcome (BIO-HCV-STATUS / BIO-HCV-RNA) at SVR12 milestone:
+  outcome (BIO-HCV-RNA) at the SVR12 milestone:
 
-  - SVR12 NOT achieved (HCV-RNA detectable 12wk post-DAA): retreat
-    with second-line DAA regimen (sofosbuvir/velpatasvir/voxilaprevir
-    or glecaprevir/pibrentasvir) + add BR if lymphoma persists/
-    progresses despite re-eradication.
-
-  - SVR12 ACHIEVED + lymphoma relapse (HCV-cleared but MZL
-    progresses): straight to BR (no further DAA benefit, lymphoma
-    is now antigen-independent).
-
-  Default 2L indication is IND-HCV-MZL-POST-DAA-SURVEILLANCE for
-  the ~70% of HCV-MZL patients in whom DAA-induced HCV eradication
-  produces durable lymphoma response (no chemo needed); BR routed
-  via free-text MDT note when surveillance flags relapse.
+  - SVR12 achieved, no documented progression: post-DAA surveillance.
+  - SVR12 not achieved, documented progression, suspected transformation,
+    or HCV RNA not recorded: no treatment is selected and the plan states
+    why. DAA retreatment and BR are not modeled as 2L Indications.
 
   2L entry triggered by: HCV-RNA positive at week 12 post-DAA
   (virologic failure), OR lymphoma progression on imaging despite
@@ -30,8 +21,9 @@ default_indication: IND-HCV-MZL-POST-DAA-SURVEILLANCE
 alternative_indication: IND-HCV-MZL-POST-DAA-SURVEILLANCE
 
 decision_tree:
-  # Step 1 — histologic transformation suspected → upstream re-biopsy
-  # + ALGO-DLBCL routing.
+  # The only encoded 2L Indication is post-SVR12 surveillance. Every other
+  # situation stops with a reason instead of falling back to surveillance.
+  # Step 1 — transformation suspected: re-biopsy first.
 - step: 1
   evaluate:
     any_of:
@@ -41,59 +33,87 @@ decision_tree:
         legacy_condition: "Aggressive histology suspected at relapse (rapid growth, B-symptoms, LDH ↑↑, extranodal sites)"
     - red_flag: RF-AGGRESSIVE-HISTOLOGY-TRANSFORMATION
   if_true:
-    result: IND-HCV-MZL-POST-DAA-SURVEILLANCE    # placeholder; see notes — routes to ALGO-DLBCL
+    result: null
+    withhold_reason: >-
+      Transformation to aggressive lymphoma is suspected. Repeat the biopsy
+      before choosing treatment; surveillance does not apply.
+    withhold_reason_ua: >-
+      Є підозра на трансформацію в агресивну лімфому. Повторіть біопсію до
+      вибору лікування; спостереження тут не підходить.
   if_false:
     next_step: 2
 
-  # Step 2 — SVR12 NOT achieved (HCV-RNA detectable post-DAA) →
-  # DAA retreatment branch. Per EASL 2023, second-line DAA is
-  # SOF/VEL/VOX (pan-genotypic, NS5A-rescue) or GLE/PIB. If lymphoma
-  # also progressing, add BR concurrent with retreatment.
+  # Step 2 — HCV RNA still detectable: SVR12 not achieved.
 - step: 2
   evaluate:
-    all_of:
-    - biomarker: BIO-HCV-RNA
-      comparator: "detectable at week 12 post-DAA (SVR12 not achieved)"
+    any_of:
+    - finding: "BIO-HCV-RNA"
+      value: "positive"
+    - finding: "BIO-HCV-RNA"
+      value: "detectable"
+    - finding: "BIO-HCV-RNA"
+      value: "detectable (positive viral load)"
+    - finding: "hcv_rna_positive"
+      value: true
   if_true:
-    result: IND-HCV-MZL-POST-DAA-SURVEILLANCE    # placeholder; see notes — DAA retreatment + BR
+    result: null
+    withhold_reason: >-
+      HCV RNA is detectable, so post-SVR12 surveillance does not apply.
+      Antiviral retreatment is not encoded for this line; coordinate it with
+      hepatology. Awaiting clinical review.
+    withhold_reason_ua: >-
+      РНК HCV виявляється, тому спостереження після SVR12 не підходить.
+      Повторне противірусне лікування для цієї лінії не закодоване; узгодьте
+      його з гепатологом. Очікує клінічного перегляду.
   if_false:
     next_step: 3
 
-  # Step 3 — SVR12 achieved + lymphoma relapse (HCV cleared, MZL
-  # now antigen-independent / clonal escape) → BR. Surveillance
-  # indication remains the default route; clinician escalates to
-  # BR via MDT free-text trigger when relapse documented.
+  # Step 3 — lymphoma progression after DAA.
 - step: 3
   evaluate:
     all_of:
-    - biomarker: BIO-HCV-RNA
-      comparator: "undetectable at SVR12 (HCV cleared)"
     - clinician_confirmation:
         id: CC-ALGO-HCV-MZL-2L-9B38415A8E29
         label: "Documented lymphoma progression on imaging or biopsy after DAA"
         legacy_condition: "Documented lymphoma progression on imaging or biopsy after DAA"
   if_true:
-    result: IND-HCV-MZL-POST-DAA-SURVEILLANCE    # placeholder; see notes — BR salvage
+    result: null
+    withhold_reason: >-
+      Lymphoma progression after antiviral therapy is documented, so
+      surveillance does not apply. Immunochemotherapy is not encoded for this
+      line. Awaiting clinical review.
+    withhold_reason_ua: >-
+      Документовано прогресування лімфоми після противірусної терапії, тому
+      спостереження не підходить. Імунохіміотерапія для цієї лінії не
+      закодована. Очікує клінічного перегляду.
   if_false:
     next_step: 4
-  notes: "MDT-only after CSD-7A audit — composite is biomarker/disease-specific (not fitness/eligibility/prior-therapy), so no pan-disease RF applies. Wireable only via dedicated disease-specific RFs in a future round."
 
-  # Step 4 — default: routine post-DAA surveillance (~70% of patients
-  # achieve durable lymphoma response from HCV eradication alone).
+  # Step 4 — surveillance needs a recorded virological cure.
 - step: 4
   evaluate:
-    all_of:
-    - biomarker: BIO-HCV-STATUS
-      comparator: "categorical (post-DAA)"
-    - clinician_confirmation:
-        id: CC-ALGO-HCV-MZL-2L-D7DC0B6BB314
-        label: "No documented relapse / progression"
-        legacy_condition: "No documented relapse / progression"
+    any_of:
+    - finding: "BIO-HCV-RNA"
+      value: "negative"
+    - finding: "BIO-HCV-RNA"
+      value: "undetectable"
+    - finding: "BIO-HCV-RNA"
+      value: "not detected"
+    - finding: "hcv_rna_positive"
+      value: false
+    - finding: "svr12_achieved"
+      value: true
   if_true:
     result: IND-HCV-MZL-POST-DAA-SURVEILLANCE
   if_false:
-    result: IND-HCV-MZL-POST-DAA-SURVEILLANCE
-  notes: "MDT-only after CSD-7A audit — composite is biomarker/disease-specific (not fitness/eligibility/prior-therapy), so no pan-disease RF applies. Wireable only via dedicated disease-specific RFs in a future round."
+    result: null
+    withhold_reason: >-
+      HCV RNA after antiviral therapy is not recorded. Post-SVR12 surveillance
+      can be shown only when viral clearance is confirmed.
+    withhold_reason_ua: >-
+      Результат РНК HCV після противірусної терапії не зазначений.
+      Спостереження після SVR12 можна показати лише після підтвердженого
+      зникнення вірусу.
 
 sources:
 - SRC-NCCN-BCELL-2025
@@ -104,22 +124,16 @@ last_reviewed: "2026-04-27"
 notes: >
   OOS / wiring gaps:
   (1) IND-HCV-MZL-2L-DAA-RETREATMENT (SOF/VEL/VOX or GLE/PIB ±
-  concurrent BR) — not modeled as dedicated indication. Step 2
-  routes to surveillance placeholder; trace must surface "SVR12
-  not achieved → DAA retreatment per EASL 2023; add BR if
-  lymphoma progressing" as free-text MDT note.
+  concurrent BR) — not modeled as dedicated indication. Step 2 stops
+  with a reason instead of showing surveillance.
   (2) IND-HCV-MZL-2L-BR (BR for SVR12-achieved + lymphoma relapse)
-  — not modeled as HCV-MZL-specific indication. Step 3 placeholder;
-  trace surfaces "SVR12-achieved relapse → BR salvage" MDT note.
+  — not modeled as HCV-MZL-specific indication. Step 3 stops with a
+  reason instead of showing surveillance.
   (3) Histologic transformation routing must be resolved at upstream
   disease-resolution stage (re-biopsy mandatory at any clinical
   progression in HCV-MZL given baseline transformation risk).
-  (4) Branching uses BIO-HCV-RNA (quantitative confirmation) plus
-  BIO-HCV-STATUS (screening); BIO-HCV-RNA is the actionable
-  biomarker per EASL 2023 (anti-HCV antibody persists for life
-  even after clearance).
-  (5) IND-HCV-MZL-POST-DAA-SURVEILLANCE serves as the algorithmic
-  anchor — it covers the ~70% durable-response track and acts as
-  surveillance gate for the ~30% who progress (escalation to DAA
-  retreatment or BR is MDT-driven via free-text triggers).
+  (4) Branching uses BIO-HCV-RNA only: anti-HCV antibody persists for
+  life even after clearance (EASL 2023).
+  (5) IND-HCV-MZL-POST-DAA-SURVEILLANCE covers the ~70% durable-response
+  track and is shown only when viral clearance is recorded.
   (6) reviewer_signoffs: 0 — pending two Clinical Co-Lead approvals.

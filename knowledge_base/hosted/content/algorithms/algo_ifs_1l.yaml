@@ -13,12 +13,24 @@ decision_tree:
   - step: 1
     evaluate:
       any_of:
+        - finding: "BIO-NTRK-FUSION"
+          value: "positive"
         - clinician_confirmation:
             id: CC-ALGO-IFS-1L-1EE503461B5D
             label: "BIO-NTRK-FUSION positive"
             legacy_condition: "BIO-NTRK-FUSION positive"
-          biomarker: BIO-NTRK-FUSION
-    branch_target: IND-IFS-NTRK-LAROTRECTINIB
+    if_true:
+      result: IND-IFS-NTRK-LAROTRECTINIB
+    if_false:
+      result: null
+      withhold_reason: >-
+        An NTRK fusion is negative or not recorded. The only encoded option,
+        larotrectinib, requires it. No option without the fusion is encoded.
+        Awaiting clinical review.
+      withhold_reason_ua: >-
+        Перебудова NTRK негативна або не зазначена. Єдиний закодований варіант,
+        ларотректиніб, її потребує. Варіанта без перебудови не закодовано.
+        Очікує клінічного перегляду.
 
 reviewer_signoffs: 0
 notes: >

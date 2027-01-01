@@ -3288,6 +3288,11 @@ def _render_plan_without_medication_notice(
         if plan_result.plan.knowledge_base_state.get('planning_selection_withheld'):
             title = 'Clinical reference withheld from planning' if english else 'Клінічний запис виключено з планування'
             explanation = ('This reference has been withheld pending source and clinical review. No medicine plan or automatic substitute has been selected. Discuss an appropriate, independently verified route with your clinical team.' if english else 'Цей запис виключено з планування до перевірки джерел і клінічного перегляду. План препаратів та автоматичну заміну не обрано. Обговоріть із лікарем відповідний, окремо перевірений маршрут.')
+        algorithm_stop = plan_result.plan.knowledge_base_state.get('algorithm_stop')
+        if algorithm_stop:
+            title = 'No treatment route selected' if english else 'Лікувальний маршрут не обрано'
+            reason = algorithm_stop['reason'] if english else algorithm_stop['reason_ua'] or algorithm_stop['reason']
+            explanation = (f'{reason} No medicine plan or automatic substitute has been selected. Discuss the next step with the treating team.' if english else f'{reason} План препаратів та автоматичну заміну не обрано. Обговоріть наступний крок із лікарем.')
         if plan_result.plan.knowledge_base_state.get("medication_selection_withheld"):
             title = "Medication review required" if english else "Потрібна перевірка препаратів"
             explanation = ("The selected route is withheld because the scoped medication review found a prohibited combination or could not assess the supplied data. No medicine plan or automatic substitute has been selected. Review active medicines and source information with the treating team." if english else "Обраний маршрут утримано: вузька перевірка препаратів виявила заборонену комбінацію або не змогла оцінити надані дані. План препаратів та автоматичну заміну не обрано. Перевірте одночасні препарати та джерело разом із лікарем.")

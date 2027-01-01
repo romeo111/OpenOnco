@@ -990,21 +990,6 @@ _CLAUSE_KEYS = {
 }
 _CLAUSE_ANNOTATIONS = {"type", "note", "notes", "description", "units"}
 
-# Clauses the evaluator already ignored when this check was introduced. Each
-# needs a clinical authoring decision, so it is reported as a warning instead
-# of blocking the KB. Do not add entries: fix the clause.
-_UNEVALUABLE_CLAUSE_DEBT = {
-    "ALGO-HCL-2L",
-    "ALGO-HCV-MZL-2L",
-    "ALGO-IFS-1L",
-    "ALGO-IMT-1L",
-    "RF-BREAST-EARLY-STAGE",
-    "RF-DLBCL-CART-INELIGIBLE-POST-2L",
-    "RF-DLBCL-CD20-POS-EPCORITAMAB-CANDIDATE",
-    "RF-DLBCL-CD20-POS-GLOFITAMAB-CANDIDATE",
-    "RF-ET-HU-RESISTANT-INTOLERANT",
-}
-
 
 def _unsupported_clause_keys(node, *, allow_red_flag: bool):
     """Yield (clause, keys) for keys the clause evaluator silently ignores."""
@@ -1050,13 +1035,8 @@ def _check_clause_vocabulary(result: LoadResult) -> None:
             )
         else:
             continue
-        target = (
-            result.contract_warnings
-            if eid in _UNEVALUABLE_CLAUSE_DEBT
-            else result.contract_errors
-        )
         for clause, keys in found:
-            target.append((
+            result.contract_errors.append((
                 info["path"],
                 f"{eid}: clause {clause} has key(s) {keys} the rule engine ignores",
             ))
@@ -1100,6 +1080,8 @@ def _check_algorithm_decision_tree_integrity(result: LoadResult) -> None:
       E5  result references a non-existent Indication — an if_true/if_false
           ``result:`` ``IND…`` string that is not a known Indication entity id.
           (The routing-contract check silently skips these; here it is hard.)
+      E6  Unusable withhold_reason — the engine stops with the stated reason
+          only when the branch has ``result: null`` and no ``next_step``.
 
     Contract warnings (advisory; do not affect ``.ok``):
       W1  Unreachable step — a step (other than the first/entry step) that is
@@ -1107,6 +1089,7 @@ def _check_algorithm_decision_tree_integrity(result: LoadResult) -> None:
       W2  Falsy result terminal — an if_true/if_false ``result:`` that is
           ``null`` or ``false`` (the engine collapses it to
           ``default_indication``; flag so authors make intent explicit).
+          A ``null`` result with a ``withhold_reason`` is explicit.
           String results are never flagged here.
     """
     known_indication_ids = {
@@ -1184,6 +1167,21 @@ def _check_algorithm_decision_tree_integrity(result: LoadResult) -> None:
                             "decision_tree.",
                         ))
 
+                # E6 — a withhold reason only works on an explicit null result
+                if "withhold_reason" in branch and (
+                    "result" not in branch
+                    or branch["result"] is not None
+                    or "next_step" in branch
+                    or not isinstance(branch["withhold_reason"], str)
+                    or not branch["withhold_reason"].strip()
+                ):
+                    result.contract_errors.append((
+                        path,
+                        f"{algo_id}: step {step_key!r} {branch_name} has a "
+                        "withhold_reason; it needs non-empty text and "
+                        "`result: null` with no next_step.",
+                    ))
+
                 # E3/E5 for IND-string results; W2 for falsy terminals.
                 # Only a str starting with "IND" is treated as an Indication
                 # reference — bool/None/other results are covered by W2 or are
@@ -1205,6 +1203,10 @@ def _check_algorithm_decision_tree_integrity(result: LoadResult) -> None:
                                 f"result={res!r} does not resolve to a known "
                                 "Indication entity.",
                             ))
+                    elif res is None and isinstance(
+                        branch.get("withhold_reason"), str
+                    ) and branch["withhold_reason"].strip():
+                        pass  # explicit stop: the plan is withheld with a reason
                     elif res is None or res is False:
                         result.contract_warnings.append((
                             path,

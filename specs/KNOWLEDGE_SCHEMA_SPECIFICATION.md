@@ -1481,6 +1481,14 @@ decision_tree:
       result: IND-HCV-MZL-1L-STANDARD
       reason: "Default recommendation (consensus)"
 
+  # A branch may stop without a treatment. The engine then withholds the plan,
+  # shows the reason and does not fall back to default_indication:
+  #   if_false:
+  #     result: null
+  #     withhold_reason: "Why no treatment is selected"
+  #     withhold_reason_ua: "The same reason in Ukrainian"   # optional
+  # A bare `result: null` keeps its older meaning: use default_indication.
+
 # Output format
 always_show_both:
   description: >

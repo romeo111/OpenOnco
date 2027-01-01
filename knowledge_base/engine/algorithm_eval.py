@@ -17,6 +17,13 @@ Algorithm.decision_tree is a list of steps. Each step:
         # or
         next_step: N
 
+A branch may also stop without a treatment:
+
+      if_false:
+        result: null
+        withhold_reason: "Why no treatment is selected"
+        withhold_reason_ua: "The same reason in Ukrainian"   # optional
+
 Evaluation starts at step 1 (or the first in list). Traversal ends when
 a step resolves to `result`. If all steps fall through with no resolution,
 return the Algorithm's `default_indication`.
@@ -231,4 +238,17 @@ def walk_algorithm(
     return default, trace
 
 
-__all__ = ["walk_algorithm"]
+def withhold_reason(trace: list[dict], key: str = "withhold_reason") -> str | None:
+    """Reason authored on the terminal branch when it selects no treatment.
+
+    A branch ``{result: null, withhold_reason: "..."}`` stops the plan. A bare
+    ``result: null`` keeps its older meaning: use ``default_indication``.
+    """
+    branch = trace[-1].get("branch") if trace else None
+    if not isinstance(branch, dict) or branch.get("result") is not None:
+        return None
+    reason = branch.get(key)
+    return reason.strip() if isinstance(reason, str) and reason.strip() else None
+
+
+__all__ = ["walk_algorithm", "withhold_reason"]

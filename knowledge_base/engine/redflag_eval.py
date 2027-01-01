@@ -160,7 +160,11 @@ VALUE_ALIASES: dict[str, dict[str, str]] = {
     "BIO-EGFR-MUTATION": {
         "exon19deletion": "positive",
         "exon20insertion": "positive",
+        "l858r": "positive",
+        "exon21l858r": "positive",
+        "othervariant": "positive",
     },
+    "egfr_mutation": {"exon21l858r": "l858r"},
 }
 
 # Separators between two digits are kept: "1-2" is not "12". A trailing sign

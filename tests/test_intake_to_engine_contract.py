@@ -145,15 +145,47 @@ def test_cldn18_2_threshold(percent, fires):
     assert evaluate_redflag_trigger(trigger, {"cldn18_2_ihc_2_3_pct": percent}) is fires
 
 
-@pytest.mark.parametrize("value", ["exon 19 deletion", "exon19_deletion", "Exon 20 insertion"])
-def test_egfr_variant_recorded_on_the_biomarker_reaches_the_egfr_branch(value):
+def _egfr_plan(value):
     patient = {
         "disease": {"id": "DIS-NSCLC"},
         "findings": {"histology": "adenocarcinoma"},
         "biomarkers": {"BIO-EGFR-MUTATION": value},
     }
-    result = generate_plan(patient, kb_root=KB_ROOT)
-    assert result.default_indication_id == "IND-NSCLC-EGFR-MUT-MET-1L"
+    return generate_plan(patient, kb_root=KB_ROOT)
+
+
+@pytest.mark.parametrize(
+    "value", ["exon 19 deletion", "exon19_deletion", "L858R", "l858r", "exon 21 L858R"]
+)
+def test_egfr_variant_recorded_on_the_biomarker_reaches_the_egfr_branch(value):
+    assert _egfr_plan(value).default_indication_id == "IND-NSCLC-EGFR-MUT-MET-1L"
+
+
+@pytest.mark.parametrize(
+    "value, text",
+    [
+        # Osimertinib's label covers exon 19 deletions and L858R, not exon 20 insertions.
+        ("Exon 20 insertion", "exon 20 insertion is recorded"),
+        ("exon20_insertion", "exon 20 insertion is recorded"),
+        ("positive", "variant is not stated"),
+        ("other_variant", "variant is not stated"),
+    ],
+)
+def test_egfr_without_a_labelled_first_line_option_stops(value, text):
+    result = _egfr_plan(value)
+    assert result.default_indication_id is None
+    assert text in result.plan.knowledge_base_state["planning_withholding_reason"]
+
+
+def test_every_egfr_form_answer_is_read():
+    form = ENTITIES["QUEST-NSCLC-1L-STUB"]["data"]
+    question = next(
+        q for g in form["groups"] for q in g["questions"]
+        if q["field"] == "biomarkers.BIO-EGFR-MUTATION"
+    )
+    default = "IND-NSCLC-PDL1-LOW-NONSQ-MET-1L"
+    routes = {o["value"]: _egfr_plan(o["value"]).default_indication_id for o in question["options"]}
+    assert {v for v, route in routes.items() if route == default} == {"negative", "unknown"}
 
 
 @pytest.mark.parametrize(
