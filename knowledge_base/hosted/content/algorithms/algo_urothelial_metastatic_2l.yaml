@@ -101,10 +101,12 @@ decision_tree:
   - step: 5
     evaluate:
       all_of:
-        - clinician_confirmation:
-            id: CC-ALGO-UROTHELIAL-METASTATIC-2L-3CA8DD7A402F
-            label: "CrCl ≥30 mL/min"
-            legacy_condition: "CrCl ≥30 mL/min"
+        - any_of:
+            - {finding: "creatinine_clearance_ml_min", threshold: 30, comparator: ">="}
+            - clinician_confirmation:
+                id: CC-ALGO-UROTHELIAL-METASTATIC-2L-3CA8DD7A402F
+                label: "CrCl ≥30 mL/min"
+                legacy_condition: "CrCl ≥30 mL/min"
         - clinician_confirmation:
             id: CC-ALGO-UROTHELIAL-METASTATIC-2L-D9D71660E0AD
             label: "No prior platinum within 6 months (de novo platinum-eligible)"
@@ -135,10 +137,12 @@ decision_tree:
             id: CC-ALGO-UROTHELIAL-METASTATIC-2L-737911F1CE35
             label: "No prior EV-containing therapy"
             legacy_condition: "No prior EV-containing therapy"
-        - clinician_confirmation:
-            id: CC-ALGO-UROTHELIAL-METASTATIC-2L-7D8F3BCD92EE
-            label: "ECOG PS 0-1"
-            legacy_condition: "ECOG PS 0-1"
+        - any_of:
+            - {finding: "ecog", threshold: 1, comparator: "<="}
+            - clinician_confirmation:
+                id: CC-ALGO-UROTHELIAL-METASTATIC-2L-7D8F3BCD92EE
+                label: "ECOG PS 0-1"
+                legacy_condition: "ECOG PS 0-1"
         - clinician_confirmation:
             id: CC-ALGO-UROTHELIAL-METASTATIC-2L-0AA67F0DB067
             label: "No severe peripheral neuropathy (Grade ≥2), no uncontrolled DM, no severe ocular disease"

@@ -65,10 +65,12 @@ decision_tree:
   - step: 3
     evaluate:
       all_of:
-        - clinician_confirmation:
-            id: CC-ALGO-ANAL-SCC-1L-2819AEB5AB6E
-            label: "ECOG PS 0-2"
-            legacy_condition: "ECOG PS 0-2"
+        - any_of:
+            - {finding: "ecog", threshold: 2, comparator: "<="}
+            - clinician_confirmation:
+                id: CC-ALGO-ANAL-SCC-1L-2819AEB5AB6E
+                label: "ECOG PS 0-2"
+                legacy_condition: "ECOG PS 0-2"
         - clinician_confirmation:
             id: CC-ALGO-ANAL-SCC-1L-719EB9FCC32D
             label: "No prior pelvic RT to dose-limiting cumulative dose"
@@ -105,10 +107,12 @@ decision_tree:
   - step: 4
     evaluate:
       all_of:
-        - clinician_confirmation:
-            id: CC-ALGO-ANAL-SCC-1L-7D8F3BCD92EE
-            label: "ECOG PS 0-1"
-            legacy_condition: "ECOG PS 0-1"
+        - any_of:
+            - {red_flag: RF-FITNESS-ECOG-FIT}
+            - clinician_confirmation:
+                id: CC-ALGO-ANAL-SCC-1L-7D8F3BCD92EE
+                label: "ECOG PS 0-1"
+                legacy_condition: "ECOG PS 0-1"
         - clinician_confirmation:
             id: CC-ALGO-ANAL-SCC-1L-798B20E8F701
             label: "No active autoimmune disease requiring systemic immunosuppression"

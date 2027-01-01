@@ -34,10 +34,12 @@ decision_tree:
   - step: 2
     evaluate:
       all_of:
-        - clinician_confirmation:
-            id: CC-ALGO-GBM-NEWLY-DIAGNOSED-1L-B2962A3F86A9
-            label: "Age < 70"
-            legacy_condition: "Age < 70"
+        - any_of:
+            - {finding: "age", threshold: 70, comparator: "<"}
+            - clinician_confirmation:
+                id: CC-ALGO-GBM-NEWLY-DIAGNOSED-1L-B2962A3F86A9
+                label: "Age < 70"
+                legacy_condition: "Age < 70"
         - any_of:
           - red_flag: RF-FITNESS-ECOG-FIT
           - red_flag: RF-FITNESS-ECOG-INTERMEDIATE
@@ -55,10 +57,12 @@ decision_tree:
   - step: 3
     evaluate:
       all_of:
-        - clinician_confirmation:
-            id: CC-ALGO-GBM-NEWLY-DIAGNOSED-1L-BB291CFC615C
-            label: "MGMT promoter methylated"
-            legacy_condition: "MGMT promoter methylated"
+        - any_of:
+            - {finding: "mgmt_methylation_status", value: "methylated"}
+            - clinician_confirmation:
+                id: CC-ALGO-GBM-NEWLY-DIAGNOSED-1L-BB291CFC615C
+                label: "MGMT promoter methylated"
+                legacy_condition: "MGMT promoter methylated"
     if_true:
       result: IND-GBM-NEWLY-DIAGNOSED-ELDERLY-TMZ
       notes: >

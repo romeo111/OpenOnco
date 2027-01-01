@@ -113,10 +113,12 @@ decision_tree:
             id: CC-ALGO-STS-ADVANCED-2L-F9C2E4069EF7
             label: "ECOG PS 0-2 AND adequate renal function (CrCl ≥30 mL/min)"
             legacy_condition: "ECOG PS 0-2 AND adequate renal function (CrCl ≥30 mL/min)"
-        - clinician_confirmation:
-            id: CC-ALGO-STS-ADVANCED-2L-1E298CEFB33F
-            label: "No severe peripheral neuropathy (Grade ≥2)"
-            legacy_condition: "No severe peripheral neuropathy (Grade ≥2)"
+        - any_of:
+            - {finding: "peripheral_neuropathy_grade", threshold: 2, comparator: "<"}
+            - clinician_confirmation:
+                id: CC-ALGO-STS-ADVANCED-2L-1E298CEFB33F
+                label: "No severe peripheral neuropathy (Grade ≥2)"
+                legacy_condition: "No severe peripheral neuropathy (Grade ≥2)"
     if_true:
       result: IND-STS-ADVANCED-2L-GEMDOC
       notes: >

@@ -38,10 +38,12 @@ decision_tree:
         id: CC-ALGO-MM-2L-718FDA14D49D
         label: "≥3 prior lines including ≥1 IMiD, ≥1 PI, ≥1 anti-CD38"
         legacy_condition: "≥3 prior lines including ≥1 IMiD, ≥1 PI, ≥1 anti-CD38"
-    - clinician_confirmation:
-        id: CC-ALGO-MM-2L-226BCF6D2841
-        label: "Triple-class refractory (refractory to last line of each class)"
-        legacy_condition: "Triple-class refractory (refractory to last line of each class)"
+    - any_of:
+        - {finding: "triple_class_refractory", value: true}
+        - clinician_confirmation:
+            id: CC-ALGO-MM-2L-226BCF6D2841
+            label: "Triple-class refractory (refractory to last line of each class)"
+            legacy_condition: "Triple-class refractory (refractory to last line of each class)"
     - any_of:
       - red_flag: RF-FITNESS-ECOG-FIT
       - red_flag: RF-FITNESS-ECOG-INTERMEDIATE

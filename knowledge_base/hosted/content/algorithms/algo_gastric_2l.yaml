@@ -15,18 +15,22 @@ decision_tree:
   evaluate:
     all_of:
     - red_flag: RF-GASTRIC-HIGH-RISK-BIOLOGY
-    - clinician_confirmation:
-        id: CC-ALGO-GASTRIC-2L-E5C0F198999F
-        label: "HER2+ reconfirmed on archival or fresh biopsy (IHC 3+ OR 2+/ISH+)"
-        legacy_condition: "HER2+ reconfirmed on archival or fresh biopsy (IHC 3+ OR 2+/ISH+)"
+    - any_of:
+        - {finding: "her2_status", value: "positive"}
+        - clinician_confirmation:
+            id: CC-ALGO-GASTRIC-2L-E5C0F198999F
+            label: "HER2+ reconfirmed on archival or fresh biopsy (IHC 3+ OR 2+/ISH+)"
+            legacy_condition: "HER2+ reconfirmed on archival or fresh biopsy (IHC 3+ OR 2+/ISH+)"
     - clinician_confirmation:
         id: CC-ALGO-GASTRIC-2L-B216ACCE9DF4
         label: "Prior trastuzumab-containing 1L"
         legacy_condition: "Prior trastuzumab-containing 1L"
-    - clinician_confirmation:
-        id: CC-ALGO-GASTRIC-2L-C2305D336129
-        label: "ECOG ≤1"
-        legacy_condition: "ECOG ≤1"
+    - any_of:
+        - {red_flag: RF-FITNESS-ECOG-FIT}
+        - clinician_confirmation:
+            id: CC-ALGO-GASTRIC-2L-C2305D336129
+            label: "ECOG ≤1"
+            legacy_condition: "ECOG ≤1"
   if_true:
     result: IND-GASTRIC-METASTATIC-2L-HER2-TDXD
   if_false:

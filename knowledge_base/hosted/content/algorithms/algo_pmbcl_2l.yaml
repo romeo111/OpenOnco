@@ -27,10 +27,12 @@ decision_tree:
         id: CC-ALGO-PMBCL-2L-CDACBFE352BF
         label: "R-ICE x 2 cycles completed"
         legacy_condition: "R-ICE x 2 cycles completed"
-    - clinician_confirmation:
-        id: CC-ALGO-PMBCL-2L-08A4E0DEF089
-        label: "Interim Deauville ≥4 (no metabolic response) — chemorefractory"
-        legacy_condition: "Interim Deauville ≥4 (no metabolic response) — chemorefractory"
+    - any_of:
+        - {finding: "pet_deauville_score", threshold: 4, comparator: ">="}
+        - clinician_confirmation:
+            id: CC-ALGO-PMBCL-2L-08A4E0DEF089
+            label: "Interim Deauville ≥4 (no metabolic response) — chemorefractory"
+            legacy_condition: "Interim Deauville ≥4 (no metabolic response) — chemorefractory"
   if_true:
     result: IND-PMBCL-2L-RICE-AUTOSCT
   if_false:

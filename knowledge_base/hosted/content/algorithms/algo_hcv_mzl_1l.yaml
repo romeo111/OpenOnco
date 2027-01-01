@@ -47,10 +47,12 @@ decision_tree:
   - step: 4
     evaluate:
       all_of:
-        - clinician_confirmation:
-            id: CC-ALGO-HCV-MZL-1L-68106227E7A1
-            label: "HCV RNA positive"
-            legacy_condition: "HCV RNA positive"
+        - any_of:
+            - {finding: "BIO-HCV-RNA", value: "positive"}
+            - clinician_confirmation:
+                id: CC-ALGO-HCV-MZL-1L-68106227E7A1
+                label: "HCV RNA positive"
+                legacy_condition: "HCV RNA positive"
         - clinician_confirmation:
             id: CC-ALGO-HCV-MZL-1L-CD83B6A63EE4
             label: "Indolent presentation (non-bulky, asymptomatic or minimally symptomatic)"

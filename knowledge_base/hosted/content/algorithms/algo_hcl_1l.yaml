@@ -31,10 +31,12 @@ decision_tree:
             id: CC-ALGO-HCL-1L-F2CFEE582717
             label: "Treatment indication present (cytopenia or symptomatic splenomegaly)"
             legacy_condition: "Treatment indication present (cytopenia or symptomatic splenomegaly)"
-        - clinician_confirmation:
-            id: CC-ALGO-HCL-1L-B610945F1726
-            label: "No active uncontrolled infection"
-            legacy_condition: "No active uncontrolled infection"
+        - any_of:
+            - {finding: "active_uncontrolled_infection", value: false}
+            - clinician_confirmation:
+                id: CC-ALGO-HCL-1L-B610945F1726
+                label: "No active uncontrolled infection"
+                legacy_condition: "No active uncontrolled infection"
     if_true:
       result: IND-HCL-1L-CLADRIBINE
     if_false:
