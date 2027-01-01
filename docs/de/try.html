@@ -1329,6 +1329,17 @@ function unlockAllFields() {
 
 function normalizeQuestionnaire(quest) {
   if (!quest) return quest;
+  // The questionnaire's own authored disease_id is the only migration source.
+  // Never infer a disease from a morphology code or from patient input.
+  const authoredDiseaseId = quest.disease_id;
+  const fixedDisease = quest.fixed_fields && quest.fixed_fields.disease;
+  if (typeof authoredDiseaseId !== 'string' || !/^DIS-[A-Z0-9-]+$/.test(authoredDiseaseId) ||
+      !fixedDisease || typeof fixedDisease !== 'object' || Array.isArray(fixedDisease)) return null;
+  if (Object.hasOwn(fixedDisease, 'id')) {
+    if (fixedDisease.id !== authoredDiseaseId) return null;
+  } else {
+    quest = { ...quest, fixed_fields: { ...quest.fixed_fields, disease: { ...fixedDisease, id: authoredDiseaseId } } };
+  }
   // Older cached payloads appended duplicate screening controls. Preserve
   // authored questions (including their enums/defaults) in every group.
   const screeningTitle = 'General screening (optional)';
@@ -1338,6 +1349,22 @@ function normalizeQuestionnaire(quest) {
   const groups = (quest.groups || []).map(group => group.title === screeningTitle
     ? { ...group, questions: (group.questions || []).filter(question => !authored.has(question.field)) }
     : group);
+  // Recover the three current authored, unanswered disease-state controls
+  // for older cached forms; never select or infer a disease state.
+  const stateMigrations = {"QUEST-CRC-1L-STUB": {"group_title": "Demographics + baseline status", "question": {"field": "disease_state", "label": "Disease state", "type": "enum", "impact": "critical", "options": [{"value": "metastatic", "label": "Metastatic"}, {"value": "adjuvant", "label": "Resected, adjuvant setting"}, {"value": "rectal_locally_advanced_tnt", "label": "Locally advanced rectal cancer (total neoadjuvant therapy)"}], "helper": "Selects the algorithm. Without it the engine does not generate a plan."}}, "QUEST-ESOPHAGEAL-1L-STUB": {"group_title": "Demographics + baseline status", "question": {"field": "disease_state", "label": "Disease state", "type": "enum", "impact": "critical", "options": [{"value": "resectable_perioperative", "label": "Resectable, perioperative setting"}, {"value": "adjuvant", "label": "Resected, adjuvant setting"}, {"value": "unresectable_definitive", "label": "Unresectable, definitive chemoradiation setting"}, {"value": "metastatic", "label": "Metastatic"}], "helper": "Selects the algorithm. Without it the engine does not generate a plan."}}, "QUEST-PROSTATE-1L-STUB": {"group_title": "Demographics + baseline status", "question": {"field": "disease_state", "label": "Disease state", "type": "enum", "impact": "critical", "options": [{"value": "mHSPC", "label": "Metastatic hormone-sensitive (mHSPC)"}, {"value": "mCRPC", "label": "Metastatic castration-resistant (mCRPC)"}], "helper": "Selects the algorithm. Without it the engine does not generate a plan."}}};
+  const stateMigration = stateMigrations[quest.id];
+  if (stateMigration) {
+    for (let index = 0; index < groups.length; index++) {
+      groups[index] = { ...groups[index], questions: (groups[index].questions || []).filter(question => question.field !== 'disease_state') };
+    }
+    const index = groups.findIndex(group => group.title === stateMigration.group_title);
+    if (index < 0) return null;
+    const questions = [...groups[index].questions];
+    const position = questions.findIndex(question => question.field === 'line_of_therapy');
+    if (position < 0) return null;
+    questions.splice(position, 0, stateMigration.question);
+    groups[index] = { ...groups[index], questions };
+  }
   if (quest.id === 'QUEST-NSCLC-1L-STUB') {
     quest = { ...quest, intro: (quest.intro || '').replace('Awaiting clinical co-lead review.', 'Awaiting clinical review.') };
     const requiredQuestions = [{"field": "findings.histology", "label": "Confirmed NSCLC histology", "type": "enum", "impact": "critical", "options": [{"value": "adenocarcinoma", "label": "Adenocarcinoma"}, {"value": "non-squamous", "label": "Other confirmed non-squamous histology"}, {"value": "squamous", "label": "Squamous cell carcinoma"}, {"value": "unknown", "label": "Unknown / pending pathology"}], "helper": "Use the pathology report. Do not infer histology from PD-L1 or a drug preference."}, {"field": "findings.stage", "label": "Confirmed NSCLC stage", "type": "enum", "impact": "critical", "options": [{"value": "IV", "label": "Stage IV / metastatic"}, {"value": "III", "label": "Stage III"}, {"value": "unknown", "label": "Unknown / pending staging"}], "helper": "Do not infer metastatic stage from drug preference."}, {"field": "findings.driver_negative", "label": "Molecular assessment confirms no actionable driver", "type": "enum", "impact": "critical", "options": [{"value": true, "label": "Confirmed driver-negative"}, {"value": false, "label": "Not confirmed / actionable driver / results pending"}], "helper": "Missing molecular results do not establish driver-negative disease."}, {"field": "findings.nsclc_taxane_choice", "label": "Squamous NSCLC: selected taxane for clinician review", "type": "enum", "impact": "critical", "options": [{"value": "paclitaxel", "label": "Paclitaxel"}, {"value": "nab-paclitaxel", "label": "Nab-paclitaxel"}, {"value": "unknown", "label": "Not selected"}], "helper": "Choose one taxane only. Relevant to the pembrolizumab/carboplatin squamous route; no default choice."}];
@@ -2765,7 +2792,9 @@ async function loadQuestionnaire(index) {
         (q.type === 'enum' && (!Array.isArray(q.options) || q.options.some(option => !option || option.value === undefined)))))) {
     throw new Error(profileInputCopy.questionnaireUnavailable);
   }
-  return normalizeQuestionnaire(quest);
+  const normalized = normalizeQuestionnaire(quest);
+  if (!normalized) throw new Error(profileInputCopy.questionnaireUnavailable);
+  return normalized;
 }
 
 async function ensureExamples() {

@@ -1,8 +1,16 @@
 from __future__ import annotations
 
 import textwrap
+import tomllib
+from datetime import date
 from pathlib import Path
+from types import SimpleNamespace
 
+import pytest
+import yaml
+from packaging.version import Version
+
+import knowledge_base
 from knowledge_base.release_manifest import build_release_artifacts
 from knowledge_base.validation.loader import clear_load_cache
 
@@ -104,3 +112,50 @@ def test_release_manifest_exposes_legacy_signoff_inventory(tmp_path: Path) -> No
 
     assert manifest["clinical_review"]["legacy_signoff_counters"] == 1
     assert manifest["schema_extensions"] == {}
+
+
+def test_software_release_metadata_is_consistent() -> None:
+    """Prevent citation, installed package and runtime version drift."""
+    root = Path(__file__).resolve().parent.parent
+    project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
+    citation = yaml.safe_load((root / "CITATION.cff").read_text(encoding="utf-8"))
+    assert project["project"]["version"] == knowledge_base.__version__ == citation["version"]
+    if Version(knowledge_base.__version__).is_devrelease:
+        assert knowledge_base.__release_date__ is None
+        assert "date-released" not in citation
+    else:
+        assert isinstance(knowledge_base.__release_date__, str)
+        assert date.fromisoformat(knowledge_base.__release_date__).isoformat() == citation["date-released"]
+
+
+@pytest.mark.parametrize(
+    ("version", "release_date", "expected_en", "expected_uk"),
+    [
+        (
+            "0.2.0.dev0",
+            None,
+            "Development snapshot: v0.2.0.dev0. Not a tagged release.",
+            "Збірка в розробці: v0.2.0.dev0. Це не тегований реліз.",
+        ),
+        (
+            "0.2.0",
+            "2026-12-28",
+            "Current public build: v0.2.0, released 2026-12-28.",
+            "Поточна публічна збірка: v0.2.0. Дані та правила версіонуються; дата релізу — 2026-12-28.",
+        ),
+    ],
+)
+def test_about_distinguishes_development_snapshot_from_dated_release(
+    monkeypatch, version, release_date, expected_en, expected_uk
+):
+    """Exercise both language branches without making a release or building the site."""
+    from scripts import build_site
+
+    monkeypatch.setattr(build_site, "OPENONCO_VERSION", version)
+    monkeypatch.setattr(build_site, "OPENONCO_RELEASE_DATE", release_date)
+    stats = SimpleNamespace(entities=[])
+    assert expected_en in build_site.render_about(stats, target_lang="en")
+    assert expected_uk in build_site.render_about(stats, target_lang="uk")
+    if release_date is None:
+        assert "released None" not in build_site.render_about(stats, target_lang="en")
+        assert "дата релізу — None" not in build_site.render_about(stats, target_lang="uk")

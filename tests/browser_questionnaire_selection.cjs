@@ -17,11 +17,12 @@ async function fixture(page){
  const run=s=>vm.runInContext(s,context);
  for(let i=0;i<manifest.length;i++)assert.equal((await run(`loadQuestionnaire(${i})`)).id,manifest[i].id,'All actual questionnaires resolve by ID in reversed payload');
  context.old=source[0];run('activeQuest=old');const before=run('JSON.stringify({activeQuest,answers,formProfileBase})');
- for(const broken of ['network','missing','duplicate','wrong-disease','bad-shape','invalid-index']){
+ for(const broken of ['network','missing','duplicate','wrong-disease','conflicting-fixed-disease','bad-shape','invalid-index']){
   fail=broken==='network';payload=structuredClone(source);
   if(broken==='duplicate')payload.push(structuredClone(payload.find(q=>q.id===manifest[1].id)));
   if(broken==='missing')payload=payload.filter(q=>q.id!==manifest[1].id);
   if(broken==='wrong-disease')payload.find(q=>q.id===manifest[1].id).disease_id='DIS-VIRTUAL-WRONG';
+  if(broken==='conflicting-fixed-disease')payload.find(q=>q.id===manifest[1].id).fixed_fields.disease.id='DIS-VIRTUAL-WRONG';
   if(broken==='bad-shape')payload.find(q=>q.id===manifest[1].id).groups=[{questions:[{field:'bad',type:'enum',options:null}]}];
   context.diseaseSelect.value=broken==='invalid-index'?'9999':'1';await run('changeDisease()');
   assert.equal(context.diseaseSearch.value,'');assert.equal(context.diseaseSelect.value,'0');assert.equal(cleared,0);assert.equal(saved,0);

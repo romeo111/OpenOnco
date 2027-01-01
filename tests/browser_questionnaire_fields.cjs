@@ -20,6 +20,34 @@ for (const original of cached) {
   const fields = normalized.groups.flatMap(group => group.questions.map(question => question.field));
   assert.equal(fields.length, new Set(fields).size, original.id);
 }
+// Reject invalid authored identity; do not overwrite explicit conflicts.
+const canonical = current.find(questionnaire => questionnaire.id === 'QUEST-AITL-1L-STUB');
+for (const kind of ['missing-authored-id', 'conflicting-fixed-id', 'explicit-null-id', 'missing-fixed-disease']) {
+  const broken = structuredClone(canonical);
+  if (kind === 'missing-authored-id') delete broken.disease_id;
+  if (kind === 'conflicting-fixed-id') broken.fixed_fields.disease.id = 'DIS-VIRTUAL-WRONG';
+  if (kind === 'explicit-null-id') broken.fixed_fields.disease.id = null;
+  if (kind === 'missing-fixed-disease') delete broken.fixed_fields.disease;
+  const before = JSON.stringify(broken);
+  context.quest = broken;
+  assert.equal(vm.runInContext('normalizeQuestionnaire(quest)', context), null, kind);
+  assert.equal(JSON.stringify(broken), before);
+}
+context.quest = canonical;
+assert.deepEqual(JSON.parse(JSON.stringify(vm.runInContext('normalizeQuestionnaire(quest)', context))), canonical);
+for (const id of ['QUEST-CRC-1L-STUB', 'QUEST-ESOPHAGEAL-1L-STUB', 'QUEST-PROSTATE-1L-STUB']) {
+  const expected = current.find(questionnaire => questionnaire.id === id);
+  const recent = structuredClone(expected);
+  const existing = recent.groups.flatMap(group => group.questions).find(question => question.field === 'disease_state');
+  existing.default_value = existing.options[0].value;
+  recent.groups[0].questions.push({...existing});
+  const before = JSON.stringify(recent);
+  context.quest = recent;
+  const upgraded = JSON.parse(JSON.stringify(vm.runInContext('normalizeQuestionnaire(quest)', context)));
+  assert.deepEqual(upgraded, expected);
+  assert.equal(JSON.stringify(recent), before);
+  assert.equal(Object.hasOwn(upgraded.groups.flatMap(group => group.questions).find(q => q.field === 'disease_state'), 'default_value'), false);
+}
 const currentBurkitt = current.find(questionnaire => questionnaire.id === 'QUEST-BURKITT-1L-STUB');
 const recentBurkitt = structuredClone(currentBurkitt);
 const scopeFields = ['findings.burkitt_high_risk', 'findings.cns_involvement'];

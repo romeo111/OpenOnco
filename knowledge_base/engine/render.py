@@ -2471,8 +2471,8 @@ def _render_nszu_badge(drug_entity, patient_disease_id, disease_names, target_la
 
     `drug_entity` is the dict-shape Drug record from the loader. When
     None (e.g. a drug_id referenced by a regimen but not present in the
-    KB), renders an explicit `not-registered` badge so the row never
-    silently drops a component."""
+    KB), renders an explicit unknown badge rather than inferring absence
+    of registration."""
     badge = lookup_nszu_status(
         drug_entity or {},
         patient_disease_id,
@@ -4140,6 +4140,8 @@ def _render_track_drugs(
                         'partial': 'NHSU covers this medicine, but not for this diagnosis',
                         'oop': 'Paid out of pocket',
                         'not-registered': 'Not registered in Ukraine',
+                        'unknown': 'Registration status not verified',
+                        'reimbursement-unknown': 'Registration recorded; reimbursement not verified',
                     }.get(badge.status, '')
                 if p_label:
                     cls = f"patient-nszu patient-nszu-{badge.status}"

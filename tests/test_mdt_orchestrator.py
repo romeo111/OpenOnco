@@ -239,7 +239,7 @@ def test_non_reimbursed_drug_creates_drug_availability_question():
     base_regimen = dict(default_track.regimen_data or {})
     base_regimen["ukraine_availability"] = {
         "per_component": {
-            "DRUG-TEST-NONREIMB": {"reimbursed_nszu": False},
+            "DRUG-TEST-NONREIMB": {"reimbursed_nszu": False, "last_verified": "2026-04-27"},
         },
     }
     default_track.regimen_data = base_regimen
@@ -600,3 +600,28 @@ def test_to_dict_surfaces_skill_catalog_for_render():
     # Catalog matches registry size
     from knowledge_base.engine.mdt_orchestrator import _SKILL_REGISTRY
     assert catalog_ids == set(_SKILL_REGISTRY.keys())
+
+
+def test_unknown_drug_status_creates_nonblocking_administrative_review():
+    patient = _patient("patient_zero_indolent.json")
+    plan_result = generate_plan(patient, kb_root=KB_ROOT)
+    default_before = plan_result.default_indication_id
+    default_track = next(t for t in plan_result.plan.tracks if t.is_default)
+    base_regimen = dict(default_track.regimen_data or {})
+    base_regimen["ukraine_availability"] = {"per_component": {
+        "DRUG-TEST-UNKNOWN": {"registered": True, "reimbursed_nszu": None},
+        "DRUG-TEST-INCONSISTENT": {"registered": None, "reimbursed_nszu": True, "last_verified": "2026-04-27"},
+    }}
+    default_track.regimen_data = base_regimen
+    mdt = orchestrate_mdt(patient, plan_result, kb_root=KB_ROOT)
+    q = next(q for q in mdt.open_questions if q.id == "OQ-DRUG-ACCESS-VERIFICATION")
+    assert not q.blocking
+    assert q.owner_role == "social_worker_case_manager"
+    expected = {"DRUG-TEST-UNKNOWN", "DRUG-TEST-INCONSISTENT"}
+    assert expected <= set(q.linked_findings)
+    for negative in (q for q in mdt.open_questions if q.id == "OQ-DRUG-AVAILABILITY"):
+        assert expected.isdisjoint(negative.linked_findings)
+    role = next(r for r in mdt.recommended_roles if r.role_id == "social_worker_case_manager")
+    assert expected <= set(role.linked_findings)
+    assert "не підтверджено" in role.reason
+    assert plan_result.default_indication_id == default_before

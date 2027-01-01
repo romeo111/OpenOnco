@@ -4852,6 +4852,16 @@ def render_try(
     from scripts.nsclc_question_copy import messages_for as _nsclc_question_messages
     _nsclc_question_copy_json = json.dumps(_nsclc_question_messages(target_lang), ensure_ascii=False).replace('</', '<\\/')
     _nsclc_required_questions_json = json.dumps([question for group in _nsclc_form['groups'] for question in group['questions'] if question['field'] in {'findings.histology', 'findings.stage', 'findings.driver_negative', 'findings.nsclc_taxane_choice'}], ensure_ascii=False).replace('</', '<\\/')
+    _state_questions = {}
+    for _name in ("crc", "esophageal", "prostate"):
+        _form = _histology_yaml.safe_load((KB_ROOT / "questionnaires" / f"quest_{_name}_1l.yaml").read_text(encoding="utf-8"))
+        _group = next(group for group in _form["groups"] if any(
+            question["field"] == "disease_state" for question in group["questions"]))
+        _state_questions[_form["id"]] = {
+            "group_title": _group["title"],
+            "question": next(question for question in _group["questions"] if question["field"] == "disease_state"),
+        }
+    _state_questions_json = json.dumps(_state_questions, ensure_ascii=False).replace("</", "<\\/")
     _burkitt_form = _histology_yaml.safe_load((KB_ROOT / "questionnaires" / "quest_burkitt_1l.yaml").read_text(encoding="utf-8"))
     _burkitt_scope_group = next(group for group in _burkitt_form['groups'] if any(
         question['field'] == 'findings.cns_involvement' for question in group['questions']))
@@ -6063,6 +6073,17 @@ function unlockAllFields() {{
 
 function normalizeQuestionnaire(quest) {{
   if (!quest) return quest;
+  // The questionnaire's own authored disease_id is the only migration source.
+  // Never infer a disease from a morphology code or from patient input.
+  const authoredDiseaseId = quest.disease_id;
+  const fixedDisease = quest.fixed_fields && quest.fixed_fields.disease;
+  if (typeof authoredDiseaseId !== 'string' || !/^DIS-[A-Z0-9-]+$/.test(authoredDiseaseId) ||
+      !fixedDisease || typeof fixedDisease !== 'object' || Array.isArray(fixedDisease)) return null;
+  if (Object.hasOwn(fixedDisease, 'id')) {{
+    if (fixedDisease.id !== authoredDiseaseId) return null;
+  }} else {{
+    quest = {{ ...quest, fixed_fields: {{ ...quest.fixed_fields, disease: {{ ...fixedDisease, id: authoredDiseaseId }} }} }};
+  }}
   // Older cached payloads appended duplicate screening controls. Preserve
   // authored questions (including their enums/defaults) in every group.
   const screeningTitle = 'General screening (optional)';
@@ -6072,6 +6093,22 @@ function normalizeQuestionnaire(quest) {{
   const groups = (quest.groups || []).map(group => group.title === screeningTitle
     ? {{ ...group, questions: (group.questions || []).filter(question => !authored.has(question.field)) }}
     : group);
+  // Recover the three current authored, unanswered disease-state controls
+  // for older cached forms; never select or infer a disease state.
+  const stateMigrations = {_state_questions_json};
+  const stateMigration = stateMigrations[quest.id];
+  if (stateMigration) {{
+    for (let index = 0; index < groups.length; index++) {{
+      groups[index] = {{ ...groups[index], questions: (groups[index].questions || []).filter(question => question.field !== 'disease_state') }};
+    }}
+    const index = groups.findIndex(group => group.title === stateMigration.group_title);
+    if (index < 0) return null;
+    const questions = [...groups[index].questions];
+    const position = questions.findIndex(question => question.field === 'line_of_therapy');
+    if (position < 0) return null;
+    questions.splice(position, 0, stateMigration.question);
+    groups[index] = {{ ...groups[index], questions }};
+  }}
   if (quest.id === 'QUEST-NSCLC-1L-STUB') {{
     quest = {{ ...quest, intro: (quest.intro || '').replace('Awaiting clinical co-lead review.', 'Awaiting clinical review.') }};
     const requiredQuestions = {_nsclc_required_questions_json};
@@ -7499,7 +7536,9 @@ async function loadQuestionnaire(index) {{
         (q.type === 'enum' && (!Array.isArray(q.options) || q.options.some(option => !option || option.value === undefined)))))) {{
     throw new Error(profileInputCopy.questionnaireUnavailable);
   }}
-  return normalizeQuestionnaire(quest);
+  const normalized = normalizeQuestionnaire(quest);
+  if (!normalized) throw new Error(profileInputCopy.questionnaireUnavailable);
+  return normalized;
 }}
 
 async function ensureExamples() {{
@@ -11086,7 +11125,11 @@ def render_about(stats, *, target_lang: str = "en") -> str:
             ("Auditable automation", "Rules, sources and rendered reasoning are visible instead of hidden behind a black box."),
         ]
         stats_h = "Current public corpus"
-        release_note = f"Current public build: v{OPENONCO_VERSION}, released {OPENONCO_RELEASE_DATE}."
+        release_note = (
+            f"Current public build: v{OPENONCO_VERSION}, released {OPENONCO_RELEASE_DATE}."
+            if OPENONCO_RELEASE_DATE is not None
+            else f"Development snapshot: v{OPENONCO_VERSION}. Not a tagged release."
+        )
         footer = "Informational tool for clinicians, requiring qualified clinician review (CHARTER §11 + §15)."
         stat_labels = {
             "diseases": "diseases",
@@ -11133,7 +11176,11 @@ def render_about(stats, *, target_lang: str = "en") -> str:
             ("Приватність за задумом", "У публічному сайті немає реальних історій хвороби; приклади створено зі синтетичних, знеособлених даних."),
         ]
         stats_h = "Результат, який уже можна перевірити"
-        release_note = f"Поточна публічна збірка: v{OPENONCO_VERSION}. Дані та правила версіонуються; дата релізу — {OPENONCO_RELEASE_DATE}."
+        release_note = (
+            f"Поточна публічна збірка: v{OPENONCO_VERSION}. Дані та правила версіонуються; дата релізу — {OPENONCO_RELEASE_DATE}."
+            if OPENONCO_RELEASE_DATE is not None
+            else f"Збірка в розробці: v{OPENONCO_VERSION}. Це не тегований реліз."
+        )
         footer = "Це інформаційний інструмент для лікаря, що потребує перегляду кваліфікованим лікарем (CHARTER §11 + §15)."
         stat_labels = {
             "diseases": "хвороб",

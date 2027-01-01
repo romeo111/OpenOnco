@@ -113,7 +113,7 @@ def _make_entities(drugs: list[dict], regimens: list[dict] | None = None,
 
 def _drug(id_: str, *, registered=True, reimbursed=True,
           cost_self_pay_max=None, cost_last_updated=None) -> dict:
-    reg: dict = {"registered": registered, "reimbursed_nszu": reimbursed}
+    reg: dict = {"registered": registered, "reimbursed_nszu": reimbursed, "last_verified": "2026-04-27"}
     if cost_self_pay_max is not None:
         reg["cost_uah_self_pay"] = {
             "currency": "UAH", "min": cost_self_pay_max // 2, "max": cost_self_pay_max,
@@ -294,3 +294,21 @@ def test_access_matrix_does_not_alter_engine_decision():
     assert result.plan.access_matrix is not None
     assert result.default_indication_id == default_id
     assert [t.indication_id for t in result.plan.tracks] == track_ids
+
+
+def test_row_unknown_component_does_not_promote_track_status():
+    entities = _make_entities([
+        _drug("DRUG-A", registered=True, reimbursed=True),
+        _drug("DRUG-B", registered=None, reimbursed=None),
+    ])
+    row = _row_for_track(_track("standard", "REG-AB", ["DRUG-A", "DRUG-B"]), entities)
+    assert row.registered_in_ua is None
+    assert row.reimbursed_nszu is None
+
+
+def test_row_positive_reimbursement_without_known_registration_is_unknown():
+    for registration in (None, False):
+        entities = _make_entities([_drug("DRUG-A", registered=registration, reimbursed=True)])
+        row = _row_for_track(_track("standard", "REG-A", ["DRUG-A"]), entities)
+        assert row.registered_in_ua is registration
+        assert row.reimbursed_nszu is None

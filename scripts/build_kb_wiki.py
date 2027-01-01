@@ -777,15 +777,33 @@ def _frontmatter(
 
 def _drug_sections(entity: KbEntity, *, locale: str = "en") -> str:
     d = entity.data
+    from knowledge_base.engine._nszu import effective_ua_value
+
     reg = ((d.get("regulatory_status") or {}).get("ukraine_registration") or {})
     labels = FIELD_LABELS[locale]
+
+    def status_text(field):
+        value = effective_ua_value(reg, field)
+        if value is None:
+            return "Не підтверджено" if locale == "uk" else "Not verified"
+        return str(value)
+
+    def evidence_text(field):
+        evidence = reg.get(field)
+        if not isinstance(evidence, dict):
+            return ""
+        return html.escape(
+            f"{evidence.get('accessed_on', '')} · {evidence.get('locator', '')} · {evidence.get('source_url', '')}"
+        )
     rows = [
         (labels["class"], html.escape(_text(d.get("drug_class")))),
         (labels["mechanism"], html.escape(_text(d.get("mechanism"), limit=900))),
         (labels["typical_dosing"], html.escape(_text(d.get("typical_dosing"), limit=700))),
-        (labels["ukraine_registered"], html.escape(str(reg.get("registered"))) if reg else ""),
-        (labels["nszu_reimbursed"], html.escape(str(reg.get("reimbursed_nszu"))) if reg else ""),
+        (labels["ukraine_registered"], status_text("registered")),
+        (labels["nszu_reimbursed"], status_text("reimbursed_nszu")),
         (labels["ukraine_last_verified"], html.escape(str(reg.get("last_verified"))) if reg.get("last_verified") else ""),
+        ("Джерело реєстрації" if locale == "uk" else "Registration evidence", evidence_text("registration_evidence")),
+        ("Джерело відшкодування" if locale == "uk" else "Reimbursement evidence", evidence_text("reimbursement_evidence")),
     ]
     warnings = "".join(f"<li>{html.escape(_text(w))}</li>" for w in _as_list(d.get("black_box_warnings"))[:8])
     return f"<h2>{html.escape(labels['drug_facts'])}</h2><table class=\"kb-facts\">{_rows(rows)}</table>" + (

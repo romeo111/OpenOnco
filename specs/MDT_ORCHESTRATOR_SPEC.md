@@ -185,7 +185,7 @@ role is added. Rules are expanded per-disease as the KB grows.
 | R4 | Lymphoma diagnosis (CD20-IHC, biopsy-related fields) OR transformation risk under review | `pathologist` | `recommended` | `diagnosis_complexity` |
 | R5 | Default/alternative track has `plan_track == "aggressive"` (chemoimmunotherapy) | `clinical_pharmacist` | `recommended` | `treatment_domain` |
 | R6 | Disease — extranodal MALT (ICD-O-3 morphology starts with `9699`) — RT may be locally effective | `radiation_oncologist` | `optional` | `treatment_domain` |
-| R7 | Treatment plan requires drugs with `reimbursed_nszu == false` | `social_worker_case_manager` | `recommended` | `local_availability` |
+| R7 | Treatment plan includes a drug with documented non-reimbursement, or registration and/or reimbursement remains unverified | `social_worker_case_manager` | `recommended` | `local_availability` |
 | R8 | ECOG ≥ 3 OR decompensated comorbidity → palliative assessment | `palliative_care` | `recommended` | `palliative_need` |
 | R9 | Indication.applicable_to.biomarker_requirements_required references a Biomarker with `biomarker_type` in `_ACTIONABLE_GENOMIC_TYPES` (gene_mutation, fusion, amplification, deletion, copy_number, msi_status, tmb, methylation) | `molecular_geneticist` | `recommended` | `molecular_data` |
 
@@ -228,7 +228,8 @@ confidently because the input data is absent or contradictory.
 | Q3 | Lymphoma AND `cd20_ihc_status` / `biopsy_confirmed` confirmation absent | "Has CD20+ status been confirmed by histology? Without CD20+, rituximab/obinutuzumab are not indicated." | `pathologist` | `true` |
 | Q4 | Lymphoma AND staging fields absent (Lugano stage, PET-CT date) | "Has complete staging been performed (Lugano + PET/CT)?" | `radiologist` | `false` |
 | Q5 | Aggressive track selected, `ldh_ratio_to_uln` absent | "What is the current LDH? This is a marker of tumor burden and transformation." | `hematologist` | `false` |
-| Q6 | Any regimen has a drug with `reimbursed_nszu == false` | "Is drug X available to the patient (out-of-pocket vs program)? Is a social work consult needed?" | `social_worker_case_manager` | `false` |
+| Q6 | Any regimen includes a drug with documented `reimbursed_nszu == false` | "Is drug X available to the patient (out-of-pocket vs program)? Is a social work consult needed?" | `social_worker_case_manager` | `false` |
+| Q6a | Any regimen includes a drug with unknown registration and/or reimbursement | "Verify registration, reimbursement, actual availability, and financing; unknown status does not establish absence." | `social_worker_case_manager` | `false` |
 
 **Extensibility:** rules are added per-disease. In MVP, the subset for
 HCV-MZL is implemented.

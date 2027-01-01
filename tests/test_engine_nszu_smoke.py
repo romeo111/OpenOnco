@@ -182,6 +182,7 @@ def test_status_oop_when_registered_but_not_reimbursed():
             "ukraine_registration": {
                 "registered": True,
                 "reimbursed_nszu": False,
+                "last_verified": "2026-04-27",
                 "reimbursement_indications": [],
             }
         },
@@ -200,6 +201,7 @@ def test_status_partial_when_reimbursed_but_no_match():
             "ukraine_registration": {
                 "registered": True,
                 "reimbursed_nszu": True,
+                "last_verified": "2026-04-27",
                 "reimbursement_indications": ["Some other indication entirely"],
             }
         },
@@ -209,12 +211,10 @@ def test_status_partial_when_reimbursed_but_no_match():
     assert badge.indication_match is None
 
 
-def test_status_not_registered_when_no_regulatory_block():
-    """A drug with no `regulatory_status` block at all defaults to
-    'not-registered' — defensive, so the render layer never silently
-    drops a badge."""
+def test_status_unknown_when_no_regulatory_block():
+    """Missing data is not evidence of negative registration."""
     badge = lookup_nszu_status({"id": "DRUG-X"}, "DIS-FOO")
-    assert badge.status == "not-registered"
+    assert badge.status == "unknown"
 
 
 def test_label_localization():
@@ -224,3 +224,66 @@ def test_label_localization():
     assert nszu_label("oop", "en") == "⚠ Out-of-pocket"
     # Unknown lang falls back to UA
     assert nszu_label("partial", "fr").startswith("⚠")
+
+
+def test_independent_registration_and_reimbursement_observations():
+    from knowledge_base.schemas.base import UkraineRegistration
+    from knowledge_base.engine.render import _render_nszu_badge
+
+    evidence = {
+        "source_url": "https://example.invalid/register/fixture",
+        "accessed_on": "2026-04-27",
+        "locator": "synthetic matching finished product",
+        "disposition": "confirmed",
+    }
+    record = UkraineRegistration(
+        registered=True, reimbursed_nszu=None, registration_evidence=evidence,
+    ).model_dump()
+    drug = {"id": "DRUG-TEST", "regulatory_status": {"ukraine_registration": record}}
+    assert lookup_nszu_status(drug, "DIS-FOO").status == "reimbursement-unknown"
+    for lang in ("en", "uk"):
+        rendered = _render_nszu_badge(drug, "DIS-FOO", {}, target_lang=lang)
+        assert "nszu-reimbursement-unknown" in rendered
+        assert "nszu-not-registered" not in rendered and "nszu-oop" not in rendered
+    assert record["last_verified"] is None
+    assert record["reimbursement_evidence"] is None
+
+
+def test_negative_snapshot_observation_stays_unknown():
+    from knowledge_base.schemas.base import UkraineRegistration
+    import pytest
+    from pydantic import ValidationError
+
+    evidence = {
+        "source_url": "https://example.invalid/register/export",
+        "accessed_on": "2026-04-27",
+        "locator": "synthetic no match in export",
+        "disposition": "no-match",
+    }
+    record = UkraineRegistration(
+        registered=None, reimbursed_nszu=None, registration_evidence=evidence,
+    ).model_dump()
+    drug = {"id": "DRUG-TEST", "regulatory_status": {"ukraine_registration": record}}
+    assert lookup_nszu_status(drug, "DIS-FOO").status == "unknown"
+    with pytest.raises(ValidationError):
+        UkraineRegistration(registered=False, registration_evidence=evidence)
+    with pytest.raises(ValidationError):
+        UkraineRegistration(registered=True, registration_evidence={**evidence, "disposition": "confirmed", "accessed_on": "nonsense"})
+
+
+def test_positive_reimbursement_requires_verified_registration_for_summary():
+    from knowledge_base.engine._nszu import effective_ua_value
+    from knowledge_base.schemas.base import UkraineRegistration
+
+    evidence = {"source_url": "https://example.invalid/formulary/fixture",
+                "accessed_on": "2026-04-27", "locator": "synthetic match",
+                "disposition": "confirmed"}
+    for registration in (None, False):
+        record = UkraineRegistration(registered=registration, reimbursed_nszu=True,
+                                     reimbursement_evidence=evidence).model_dump()
+        assert record["reimbursed_nszu"] is True  # Preserve independent observation.
+        assert effective_ua_value(record, "reimbursed_nszu") is None
+        assert lookup_nszu_status({"regulatory_status": {"ukraine_registration": record}}, "DIS-FOO").status == "unknown"
+    record = UkraineRegistration(registered=True, registration_evidence=evidence,
+                                 reimbursed_nszu=True, reimbursement_evidence=evidence).model_dump()
+    assert effective_ua_value(record, "reimbursed_nszu") is True

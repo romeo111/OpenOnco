@@ -672,11 +672,29 @@ reviewers: [reviewer-id-1, reviewer-id-2]
 
 - `id`, `names.generic`, `names.ukrainian`
 - `drug_class.mechanism`
-- `regulatory_status.ukraine_registration.registered`
+- `regulatory_status.ukraine_registration.registered` and `reimbursed_nszu` (explicit boolean or null)
 - `absolute_contraindications`
 - At least one `source_refs`
 
 ---
+
+#### Ukrainian regulatory observations
+
+Registration and reimbursement are independent facts; null means
+unresolved, never false. Each optional `registration_evidence` and
+`reimbursement_evidence` records `source_url`, ISO `accessed_on`,
+`locator` (product, formulation, registration number or funding scope),
+and `disposition`: `confirmed` supports a known boolean, whereas
+`no-match` or `inconclusive` requires null. A historical joint
+`last_verified` represents both known flags; omit it when either is
+unresolved. Unknown fields need explicit evidence slots and explanatory
+notes. Registration is not evidence of stock, funding, another formulation
+or treatment suitability. Positive reimbursement evidence alone does not
+establish affirmative coverage in a summary if registration is unverified
+or false; the source observation is preserved. Unknown registration or
+reimbursement prompts nonblocking administrative verification in the MDT.
+All displays preserve unknown states; this metadata must not select or
+rank treatment.
 
 ### 5.3. DrugIndication (added 2026-08-02)
 

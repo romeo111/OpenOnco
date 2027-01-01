@@ -11,7 +11,7 @@ patient profile → receives two alternative treatment plans (standard +
 aggressive) with full source citations. Plans refresh as new data arrives
 (new labs, doctor decisions, updated guidelines).
 
-**Documentation snapshot: 2026-10-10.** Latest tagged software release: v0.1.3;
+**Documentation snapshot: 2026-10-10.** Source version: v0.2.0.dev0 (development snapshot, not a tagged release). See GitHub Releases for published snapshots;
 the deployed website also includes later `master` changes. Browser engine,
 Onco Wiki, Handbook (English MVP), bilingual site navigation and a synthetic
 DLBCL review packet are available. Clinical content remains provisional according

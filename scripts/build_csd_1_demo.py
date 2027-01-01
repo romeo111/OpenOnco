@@ -369,7 +369,9 @@ def _badge_class(status: str) -> str:
         "partial": "nszu-partial",
         "oop": "nszu-oop",
         "not-registered": "nszu-not-registered",
-    }.get(status, "nszu-not-registered")
+        "unknown": "nszu-unknown",
+        "reimbursement-unknown": "nszu-reimbursement-unknown",
+    }.get(status, "nszu-unknown")
 
 
 def render_drug_row(drug_id: str, badge: NszuBadge) -> str:

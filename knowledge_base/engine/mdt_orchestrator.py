@@ -26,6 +26,7 @@ from typing import TYPE_CHECKING, Any, Iterable, Literal, Optional
 
 from knowledge_base.validation.loader import load_content
 
+from ._nszu import effective_ua_value
 from .plan import PlanResult
 from .redflag_eval import ecog_performance_status
 from .provenance import (
@@ -715,6 +716,32 @@ def _collect_fired_red_flags(plan_result: PlanResult) -> list[str]:
 # ── Rule application ──────────────────────────────────────────────────────
 
 
+def _ua_administrative_drug_checks(tracks, entities: dict) -> tuple[list[str], list[str]]:
+    """Separate documented non-reimbursement from unresolved administrative status."""
+    non_reimbursed = set()
+    unknown = set()
+    for track in tracks:
+        regimen = track.regimen_data or {}
+        per_component = (regimen.get("ukraine_availability") or {}).get("per_component") or {}
+        drug_ids = set(per_component) | {
+            comp["drug_id"] for comp in regimen.get("components") or [] if comp.get("drug_id")
+        }
+        for drug_id in drug_ids:
+            drug = entities.get(drug_id, {}).get("data")
+            if isinstance(drug, dict):
+                ua = (drug.get("regulatory_status") or {}).get("ukraine_registration") or {}
+            else:
+                ua = per_component.get(drug_id) or {}
+            ua = ua if isinstance(ua, dict) else {}
+            registered = effective_ua_value(ua, "registered")
+            reimbursed = effective_ua_value(ua, "reimbursed_nszu")
+            if reimbursed is False:
+                non_reimbursed.add(drug_id)
+            if registered is None or reimbursed is None:
+                unknown.add(drug_id)
+    return sorted(non_reimbursed), sorted(unknown)
+
+
 def _apply_role_rules(
     patient: dict,
     plan_result: PlanResult,
@@ -837,30 +864,20 @@ def _apply_role_rules(
             linked_findings=[plan_result.disease_id] if plan_result.disease_id else [],
         )
 
-    # R7 — any regimen with non-reimbursed drug → social worker / case manager
-    non_reimbursed_drugs: list[str] = []
-    for t in tracks:
-        regimen = t.regimen_data or {}
-        per_component = (regimen.get("ukraine_availability") or {}).get("per_component") or {}
-        for drug_id, info in per_component.items():
-            if isinstance(info, dict) and info.get("reimbursed_nszu") is False:
-                non_reimbursed_drugs.append(drug_id)
-        # Also check Drug entity directly via component refs
-        for comp in regimen.get("components") or []:
-            drug_id = comp.get("drug_id")
-            if not drug_id:
-                continue
-            drug = entities.get(drug_id, {}).get("data") if isinstance(entities, dict) else None
-            ua = ((drug or {}).get("regulatory_status") or {}).get("ukraine_registration") or {}
-            if ua.get("registered") and ua.get("reimbursed_nszu") is False:
-                non_reimbursed_drugs.append(drug_id)
-    if non_reimbursed_drugs:
+    # R7 — funding/registration verification is administrative, not a treatment gate.
+    non_reimbursed_drugs, unknown_drugs = _ua_administrative_drug_checks(tracks, entities)
+    if non_reimbursed_drugs or unknown_drugs:
+        reasons = []
+        if non_reimbursed_drugs:
+            reasons.append("У плані є препарати без реімбурсації НСЗУ — потрібна оцінка доступу для пацієнта.")
+        if unknown_drugs:
+            reasons.append("Для частини препаратів реєстрацію та/або реімбурсацію не підтверджено — перевірити статус, доступність та джерела фінансування.")
         add(
             "social_worker_case_manager",
-            "У плані використовуються препарати без реімбурсації НСЗУ — потрібна оцінка доступу для пацієнта.",
+            " ".join(reasons),
             "local_availability",
             "recommended",
-            linked_findings=sorted(set(non_reimbursed_drugs)),
+            linked_findings=sorted(set(non_reimbursed_drugs) | set(unknown_drugs)),
         )
 
     # R9 — actionable genomic biomarker required → molecular geneticist
@@ -1019,13 +1036,9 @@ def _apply_open_question_rules(
         ))
 
     # Q6 — any track has a regimen that includes a non-reimbursed drug
-    non_reimbursed: list[str] = []
-    for t in (plan_result.plan.tracks if plan_result.plan else []):
-        regimen = t.regimen_data or {}
-        per_component = (regimen.get("ukraine_availability") or {}).get("per_component") or {}
-        for drug_id, info in per_component.items():
-            if isinstance(info, dict) and info.get("reimbursed_nszu") is False:
-                non_reimbursed.append(drug_id)
+    non_reimbursed, unknown_drugs = _ua_administrative_drug_checks(
+        plan_result.plan.tracks if plan_result.plan else [], entities
+    )
     if non_reimbursed:
         questions.append(OpenQuestion(
             id="OQ-DRUG-AVAILABILITY",
@@ -1037,10 +1050,26 @@ def _apply_open_question_rules(
             owner_role="social_worker_case_manager",
             blocking=False,
             rationale=(
-                "Препарати з reimbursed_nszu=false означають out-of-pocket "
-                "вартість для пацієнта; це впливає на adherence та реалістичність плану."
+                "Відсутність реімбурсації НСЗУ потребує перевірки інших джерел "
+                "фінансування та реальної доступності для пацієнта."
             ),
             linked_findings=sorted(set(non_reimbursed)),
+        ))
+
+    if unknown_drugs:
+        questions.append(OpenQuestion(
+            id="OQ-DRUG-ACCESS-VERIFICATION",
+            question=(
+                "Чи підтверджено реєстрацію та реімбурсацію НСЗУ, фактичну доступність "
+                f"і джерела фінансування для пацієнта ({', '.join(unknown_drugs)})?"
+            ),
+            owner_role="social_worker_case_manager",
+            blocking=False,
+            rationale=(
+                "Непідтверджений статус не означає відсутності реєстрації або "
+                "фінансування; потрібна адміністративна перевірка за актуальними джерелами."
+            ),
+            linked_findings=unknown_drugs,
         ))
 
     # Q7 - any selected/alternative track requires a biomarker absent from
