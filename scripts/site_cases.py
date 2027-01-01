@@ -6593,11 +6593,11 @@ CASES: list[CaseEntry] = [
     CaseEntry(
         case_id="bma-bma-ezh2-y641-fl",
         file="bma_bma_ezh2_y641_fl.json",
-        label_ua="DIS-FL · BIO-EZH2-Y641 (ESCAT IB)",
-        summary_ua="Синтетичний профіль: BIO-EZH2-Y641 (Y641N/F/H/S/C activating mutations in SET domain — gain-of-f). ESCAT IB. Engine: 3 tracks. Не для клінічних рішень.",
+        label_ua="DIS-FL · BIO-EZH2-Y641 (ESCAT: на перегляді)",
+        summary_ua="Синтетичний профіль: BIO-EZH2-Y641 (Y641N/F/H/S/C activating mutations in SET domain — gain-of-f). ESCAT: на перегляді. Engine: 3 tracks. Не для клінічних рішень.",
         badge="Molecular example", badge_class="bdg-plan", category="b_indolent",
-        label_en="DIS-FL · BIO-EZH2-Y641 (ESCAT IB)",
-        summary_en="Synthetic profile: BIO-EZH2-Y641 (Y641N/F/H/S/C activating mutations in SET domain — gain-of-f). ESCAT IB. Engine: 3 tracks. Not for clinical decisions.",
+        label_en="DIS-FL · BIO-EZH2-Y641 (ESCAT: under review)",
+        summary_en="Synthetic profile: BIO-EZH2-Y641 (Y641N/F/H/S/C activating mutations in SET domain — gain-of-f). ESCAT: under review. Engine: 3 tracks. Not for clinical decisions.",
         quality_tier="molecular", scenario_type="molecular",
     ),
     CaseEntry(
@@ -7243,11 +7243,11 @@ CASES: list[CaseEntry] = [
     CaseEntry(
         case_id="bma-bma-smarcb1-epithelioid-sarcoma",
         file="bma_bma_smarcb1_epithelioid_sarcoma.json",
-        label_ua="DIS-EPITHELIOID-SARCOMA · BIO-SMARCB1 (ESCAT IA)",
-        summary_ua="Синтетичний профіль: BIO-SMARCB1 (SMARCB1/INI1 biallelic loss-of-function — confirmed by loss ). ESCAT IA. Engine: 0 tracks (tazemetostat withdrawn 2026). Не для клінічних рішень.",
+        label_ua="DIS-EPITHELIOID-SARCOMA · BIO-SMARCB1 (ESCAT: на перегляді)",
+        summary_ua="Синтетичний профіль: BIO-SMARCB1 (SMARCB1/INI1 biallelic loss-of-function — confirmed by loss ). ESCAT: на перегляді. Engine: 0 tracks (tazemetostat withdrawn 2026). Не для клінічних рішень.",
         badge="Molecular example", badge_class="bdg-plan", category="solid",
-        label_en="DIS-EPITHELIOID-SARCOMA · BIO-SMARCB1 (ESCAT IA)",
-        summary_en="Synthetic profile: BIO-SMARCB1 (SMARCB1/INI1 biallelic loss-of-function — confirmed by loss ). ESCAT IA. Engine: 0 tracks (tazemetostat withdrawn 2026). Not for clinical decisions.",
+        label_en="DIS-EPITHELIOID-SARCOMA · BIO-SMARCB1 (ESCAT: under review)",
+        summary_en="Synthetic profile: BIO-SMARCB1 (SMARCB1/INI1 biallelic loss-of-function — confirmed by loss ). ESCAT: under review. Engine: 0 tracks (tazemetostat withdrawn 2026). Not for clinical decisions.",
         quality_tier="molecular", scenario_type="molecular",
     ),
     CaseEntry(
